@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-versions: ['8.3', '8.4']
+        php-versions: ['8.3', '8.4','8.5']
         coverage: ['pcov']
         code-style: ['no']
         code-analysis: ['no']
@@ -23,7 +23,7 @@ jobs:
             code-style: 'yes'
             code-analysis: 'yes'
             rector-check: 'no'
-          - php-versions: '8.5'
+          - php-versions: '8.6'
             coverage: 'pcov'
             code-style: 'no'
             code-analysis: 'yes'
