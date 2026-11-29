@@ -8,6 +8,31 @@ use Sabre\VObject;
 
 class VCardTest extends TestCase
 {
+    public function testValidateBinaryValueOnlyAllowedOnBinaryProperties(): void
+    {
+        $vcard = VObject\Reader::read("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nNOTE;VALUE=BINARY:ZXhhbXBsZQ==\r\nEND:VCARD\r\n");
+
+        $warnings = array_column($vcard->validate(), 'message');
+
+        self::assertContains('VALUE=BINARY is only valid for the PHOTO, LOGO, SOUND and KEY properties in vCard 3.', $warnings);
+    }
+
+    public function testValidateBinaryValueInvalidInVCard40(): void
+    {
+        $vcard = VObject\Reader::read("BEGIN:VCARD\r\nVERSION:4.0\r\nFN:John Doe\r\nNOTE;VALUE=BINARY:ZXhhbXBsZQ==\r\nEND:VCARD\r\n");
+
+        $warnings = array_column($vcard->validate(), 'message');
+
+        self::assertContains('VALUE=BINARY is not valid in vCard 4.', $warnings);
+    }
+
+    public function testValidateBinaryValueAllowedOnPhoto(): void
+    {
+        $vcard = VObject\Reader::read("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nPHOTO;VALUE=BINARY;ENCODING=b:Zm9v\r\nEND:VCARD\r\n");
+
+        self::assertNotContains('VALUE=BINARY is only valid for the PHOTO, LOGO, SOUND and KEY properties in vCard 3.', array_column($vcard->validate(), 'message'));
+    }
+
     #[DataProvider('validateData')]
     public function testValidate(string $input, array $expectedWarnings, string $expectedRepairedOutput): void
     {
