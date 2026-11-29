@@ -417,9 +417,10 @@ class RRuleIterator implements \Iterator
             $recurrenceHours = $this->getHours();
         }
 
-        $recurrenceDays = [];
         if ($this->byDay) {
             $recurrenceDays = $this->getDays();
+        } else {
+            $recurrenceDays = [(int) $this->startDate->format('w')];
         }
 
         // First day of the week:
@@ -450,7 +451,7 @@ class RRuleIterator implements \Iterator
             }
 
             // We have a match
-        } while (($this->byDay && !in_array($currentDay, $recurrenceDays, true)) || ($this->byHour && !in_array((string) $currentHour, $recurrenceHours, true)));
+        } while (!in_array($currentDay, $recurrenceDays, true) || ($this->byHour && !in_array((string) $currentHour, $recurrenceHours, true)));
     }
 
     /**

@@ -421,6 +421,20 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    public function testWeeklyByHourWithoutByDay(): void
+    {
+        $this->parse(
+            'FREQ=WEEKLY;BYHOUR=9;COUNT=4',
+            '2026-11-01 09:00:00',
+            [
+                '2026-11-01 09:00:00',
+                '2026-11-08 09:00:00',
+                '2026-11-15 09:00:00',
+                '2026-11-22 09:00:00',
+            ]
+        );
+    }
+
     public function testWeeklyByDaySpecificHour(): void
     {
         $this->parse(
