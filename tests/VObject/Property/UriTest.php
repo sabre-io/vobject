@@ -23,4 +23,17 @@ ICS;
         $output = Reader::read($input)->serialize();
         self::assertStringContainsString('URL;VALUE=URI:http://example.org/', $output);
     }
+
+    public function testAlwaysEncodeLogoUriVCard(): void
+    {
+        $input = <<<VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:x
+LOGO:http://example.org/logo.png
+END:VCARD
+VCARD;
+        $output = Reader::read($input)->serialize();
+        self::assertStringContainsString('LOGO;VALUE=URI:http://example.org/logo.png', $output);
+    }
 }
