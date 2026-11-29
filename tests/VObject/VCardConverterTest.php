@@ -138,6 +138,35 @@ OUT;
         );
     }
 
+
+    /**
+     * @throws InvalidDataException
+     */
+    public function testConvert21to30Base64Encoding(): void
+    {
+        $input = <<<IN_WRAP
+        BEGIN:VCARD
+        VERSION:2.1
+        FN:Jane Doe
+        PHOTO;ENCODING=BASE64;TYPE=JPEG:Zm9v
+        END:VCARD
+        IN_WRAP;
+
+        $output = <<<OUT
+BEGIN:VCARD
+VERSION:3.0
+FN:Jane Doe
+PHOTO;ENCODING=b;TYPE=JPEG:Zm9v
+END:VCARD
+OUT;
+
+        /** @var VCard $vcard */
+        $vcard = Reader::read($input);
+        $vcard = $vcard->convert(Document::VCARD30);
+
+        self::assertVObjectEqualsVObject($output, $vcard);
+    }
+
     /**
      * @throws InvalidDataException
      */
