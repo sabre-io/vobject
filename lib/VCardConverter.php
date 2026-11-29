@@ -314,8 +314,27 @@ class VCardConverter
         $value = $newProperty->getValue();
 
         // Only converting data: uris
-        if (!str_starts_with((string) $value, 'data:')) {
+        if (!str_starts_with(strtolower((string) $value), 'data:')) {
             return $newProperty;
+        }
+
+        $commaPosition = strpos((string) $value, ',');
+        if (false === $commaPosition) {
+            return $newProperty;
+        }
+
+        $mediaTypeParts = explode(';', substr((string) $value, 5, $commaPosition - 5));
+        $mimeType = $mediaTypeParts[0];
+        $data = substr((string) $value, $commaPosition + 1);
+        $isBase64 = count($mediaTypeParts) > 1 && 'base64' === strtolower(end($mediaTypeParts));
+
+        if ($isBase64) {
+            $binaryValue = base64_decode($data, true);
+            if (false === $binaryValue) {
+                return $newProperty;
+            }
+        } else {
+            $binaryValue = rawurldecode($data);
         }
 
         /** @var Binary $newProperty */
@@ -325,14 +344,7 @@ class VCardConverter
             [], // no parameters yet
             'BINARY'
         );
-
-        $mimeType = substr((string) $value, 5, strpos((string) $value, ',') - 5);
-        if (strpos($mimeType, ';')) {
-            $mimeType = substr($mimeType, 0, strpos($mimeType, ';'));
-            $newProperty->setValue(base64_decode(substr((string) $value, strpos((string) $value, ',') + 1), true));
-        } else {
-            $newProperty->setValue(substr((string) $value, strpos((string) $value, ',') + 1));
-        }
+        $newProperty->setValue($binaryValue);
         unset($value);
 
         $newProperty['ENCODING'] = 'b';
