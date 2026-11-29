@@ -86,7 +86,7 @@ class VCard extends VObject\Document
         'ORG' => VObject\Property\Text::class,
         'NOTE' => VObject\Property\FlatText::class,
         'REV' => VObject\Property\VCard\TimeStamp::class,
-        'SOUND' => VObject\Property\FlatText::class,
+        'SOUND' => VObject\Property\Binary::class,
         'URL' => VObject\Property\Uri::class,
         'UID' => VObject\Property\FlatText::class,
         'VERSION' => VObject\Property\FlatText::class,
