@@ -164,7 +164,7 @@ class EventIterator implements \Iterator
         if (isset($this->masterEvent->RDATE)) {
             $rdateValues = [];
             foreach ($this->masterEvent->RDATE as $rdate) {
-                $rdateValues = array_merge($rdateValues, $rdate->getParts());
+                $rdateValues = array_merge($rdateValues, $rdate->getDateTimes($this->timeZone));
             }
             $this->recurIterator = new RDateIterator(
                 $rdateValues,

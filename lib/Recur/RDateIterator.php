@@ -24,7 +24,7 @@ class RDateIterator implements \Iterator
     /**
      * Creates the Iterator.
      *
-     * @param string|array $rrule
+     * @param string|array<string|\DateTimeInterface> $rrule
      */
     public function __construct($rrule, /**
      * The reference start date/time for the rrule.
@@ -91,9 +91,16 @@ class RDateIterator implements \Iterator
             return;
         }
 
+        $date = $this->dates[$this->counter - 1];
+        if ($date instanceof \DateTimeInterface) {
+            $this->currentDate = clone $date;
+
+            return;
+        }
+
         $this->currentDate =
             DateTimeParser::parse(
-                $this->dates[$this->counter - 1],
+                $date,
                 $this->startDate->getTimezone()
             );
     }
@@ -140,7 +147,7 @@ class RDateIterator implements \Iterator
      * This method receives a string from an RRULE property, and populates this
      * class with all the values.
      *
-     * @param string|array $rdate
+     * @param string|array<string|\DateTimeInterface> $rdate
      */
     protected function parseRDate($rdate): void
     {
