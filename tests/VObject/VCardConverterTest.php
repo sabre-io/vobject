@@ -26,6 +26,7 @@ class VCardConverterTest extends TestCase
         PHOTO;ENCODING=b;TYPE=GIF:Zm9v
         PHOTO;X-PARAM=FOO;ENCODING=b;TYPE=PNG:Zm9v
         PHOTO;VALUE=URI:http://example.org/foo.png
+        KEY;ENCODING=b:Zm9v
         X-ABShowAs:COMPANY
         END:VCARD
         IN_WRAP;
@@ -41,6 +42,7 @@ PHOTO;TYPE=HOME:data:image/jpeg;base64,Zm9v
 PHOTO:data:image/gif;base64,Zm9v
 PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
 PHOTO:http://example.org/foo.png
+KEY:data:application/octet-stream;base64,Zm9v
 KIND:ORG
 END:VCARD
 OUT;
@@ -196,6 +198,7 @@ OUT;
         PHOTO:data:image/gif,foo
         PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
         PHOTO:http://example.org/foo.png
+        KEY:data:application/pgp-keys;base64,Zm9v
         KIND:ORG
         END:VCARD
         
@@ -210,6 +213,7 @@ PHOTO;ENCODING=b;TYPE=JPEG:Zm9v
 PHOTO;ENCODING=b;TYPE=GIF:Zm9v
 PHOTO;ENCODING=b;TYPE=PNG;X-PARAM=FOO:Zm9v
 PHOTO;VALUE=URI:http://example.org/foo.png
+KEY;ENCODING=b:Zm9v
 X-ABSHOWAS:COMPANY
 END:VCARD
 
