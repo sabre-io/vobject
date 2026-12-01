@@ -16,7 +16,7 @@ namespace Sabre\VObject;
  * @author Evert Pot (http://evertpot.com/)
  * @license http://sabre.io/license/ Modified BSD License
  *
- * @property Property\FlatText VERSION
+ * @property Property\FlatText $VERSION
  */
 abstract class Document extends Component
 {
