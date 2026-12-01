@@ -1406,6 +1406,40 @@ class RRuleIteratorTest extends TestCase
     }
 
     /**
+     * BYSETPOS applies to the set of occurrences within the whole year, not
+     * to the occurrences within each month (first Sunday of Advent).
+     */
+    public function testYearlyByMonthByDayByMonthDayBySetPos(): void
+    {
+        $this->parse(
+            'FREQ=YEARLY;BYDAY=SU;BYMONTHDAY=1,2,3,4,5,6,7,27,28,29,30;BYMONTH=11,12;BYSETPOS=2',
+            '2024-12-01 10:00:00',
+            [
+                '2024-12-01 10:00:00',
+                '2025-11-30 10:00:00',
+                '2026-11-29 10:00:00',
+                '2027-11-28 10:00:00',
+                '2028-12-03 10:00:00',
+                '2029-12-02 10:00:00',
+            ]
+        );
+    }
+
+    public function testYearlyByMonthByDayNegativeBySetPos(): void
+    {
+        $this->parse(
+            'FREQ=YEARLY;COUNT=4;BYDAY=MO,TU,WE,TH,FR;BYMONTH=1,2;BYSETPOS=1,-1',
+            '2025-01-01 09:00:00',
+            [
+                '2025-01-01 09:00:00',
+                '2025-02-28 09:00:00',
+                '2026-01-01 09:00:00',
+                '2026-02-27 09:00:00',
+            ]
+        );
+    }
+
+    /**
      * This test can take some seconds to complete.
      * The "large" annotation means phpunit will let it run for
      * up to 60 seconds by default.

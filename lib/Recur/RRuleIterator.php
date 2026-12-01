@@ -663,6 +663,12 @@ class RRuleIterator implements \Iterator
         // If we got a byDay or getMonthDay filter, we must first expand
         // further.
         if ($this->byDay || $this->byMonthDay) {
+            if ($this->bySetPos) {
+                $this->nextYearlyBySetPos();
+
+                return;
+            }
+
             $selectedOccurrence = -1;
             while (true) {
                 $occurrences = $this->getMonthlyOccurrences();
@@ -732,6 +738,50 @@ class RRuleIterator implements \Iterator
             $currentMonth,
             (int) $currentDayOfMonth
         )->modify($this->startTime());
+    }
+
+    /**
+     * Does the processing for advancing the iterator for yearly frequency
+     * with byMonth, byDay or byMonthDay and bySetPos.
+     *
+     * BYSETPOS selects from all the occurrences within the year, not from
+     * the occurrences within each month.
+     */
+    protected function nextYearlyBySetPos(): void
+    {
+        $currentDate = \DateTimeImmutable::createFromInterface($this->currentDate);
+        $currentYear = (int) $currentDate->format('Y');
+        $months = array_unique(array_map(intval(...), $this->byMonth));
+        sort($months);
+
+        while (true) {
+            $occurrences = [];
+            foreach ($months as $month) {
+                $firstDayOfMonth = $currentDate->setDate($currentYear, $month, 1);
+                foreach ($this->getMonthDays($firstDayOfMonth) as $day) {
+                    $occurrences[] = [$month, (int) $day];
+                }
+            }
+
+            foreach ($this->filterBySetPos($occurrences) as [$month, $day]) {
+                $occurrence = $currentDate->setDate($currentYear, $month, $day)->modify($this->startTime());
+                if ($occurrence > $currentDate) {
+                    $this->currentDate = $occurrence;
+
+                    return;
+                }
+            }
+
+            $currentYear += $this->interval;
+
+            // To prevent running this forever (better: until we hit the max date of DateTimeImmutable) we simply
+            // stop at 9999-12-31. Looks like the year 10000 problem is not solved in php ....
+            if ($currentDate->setDate($currentYear, 1, 1)->getTimestamp() > self::dateUpperLimit) {
+                $this->currentDate = null;
+
+                return;
+            }
+        }
     }
 
     /* }}} */
@@ -881,8 +931,18 @@ class RRuleIterator implements \Iterator
      */
     protected function getMonthlyOccurrences(): array
     {
-        $startDate = clone $this->currentDate;
+        return $this->filterBySetPos($this->getMonthDays($this->currentDate));
+    }
 
+    /**
+     * Returns all the days of the month of $startDate that match the 'byDay'
+     * and 'byMonthDay' expansions, without applying 'bySetPos'.
+     *
+     * The returned list is a sorted array of integers with the day of month
+     * (1-31).
+     */
+    protected function getMonthDays(\DateTimeInterface $startDate): array
+    {
         $byDayResults = [];
 
         // Our strategy is to simply go through the byDays, advance the date to
@@ -964,23 +1024,37 @@ class RRuleIterator implements \Iterator
         $result = array_unique($result);
         sort($result, SORT_NUMERIC);
 
-        // The last thing that needs checking is the BYSETPOS. If it's set, it
-        // means only certain items in the set survive the filter.
+        return $result;
+    }
+
+    /**
+     * Applies 'bySetPos' to a sorted set of occurrences.
+     *
+     * If it's set, it means only certain items in the set survive the filter.
+     */
+    protected function filterBySetPos(array $set): array
+    {
         if (!$this->bySetPos) {
-            return $result;
+            return $set;
         }
 
-        $filteredResult = [];
+        $indexes = [];
         foreach ($this->bySetPos as $setPos) {
             if ($setPos < 0) {
-                $setPos = count($result) + ($setPos + 1);
+                $setPos = count($set) + ($setPos + 1);
             }
-            if (isset($result[$setPos - 1])) {
-                $filteredResult[] = $result[$setPos - 1];
+            if (isset($set[$setPos - 1])) {
+                $indexes[] = $setPos - 1;
             }
         }
 
-        sort($filteredResult, SORT_NUMERIC);
+        $indexes = array_unique($indexes);
+        sort($indexes, SORT_NUMERIC);
+
+        $filteredResult = [];
+        foreach ($indexes as $index) {
+            $filteredResult[] = $set[$index];
+        }
 
         return $filteredResult;
     }
