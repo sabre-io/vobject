@@ -174,6 +174,17 @@ class VTodo extends VObject\Component
             }
         }
 
+        foreach ($this->select('PERCENT-COMPLETE') as $percentComplete) {
+            $value = (int) $percentComplete->getValue();
+            if ($value < 0 || $value > 100) {
+                $result[] = [
+                    'level' => 3,
+                    'message' => 'PERCENT-COMPLETE must be an integer between 0 and 100',
+                    'node' => $percentComplete,
+                ];
+            }
+        }
+
         return $result;
     }
 

@@ -219,4 +219,47 @@ HI;
             'PERCENT-COMPLETE MUST NOT appear more than once in a VTODO component',
         ], $messages);
     }
+
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function percentCompleteProvider(): array
+    {
+        return [
+            'zero' => ['0', []],
+            'hundred' => ['100', []],
+            'in range' => ['39', []],
+            'explicit plus sign' => ['+50', []],
+            'negative' => ['-1', ['PERCENT-COMPLETE must be an integer between 0 and 100']],
+            'above hundred' => ['101', ['PERCENT-COMPLETE must be an integer between 0 and 100']],
+        ];
+    }
+
+    /**
+     * @param list<string> $expectedMessages
+     */
+    #[DataProvider('percentCompleteProvider')]
+    public function testValidatePercentCompleteRange(string $percentComplete, array $expectedMessages): void
+    {
+        $input = <<<HI
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:YoYo
+BEGIN:VTODO
+UID:8ed267e1-67c4-467d-8ae2-28e6ff03b033
+DTSTAMP:20240729T133309Z
+PERCENT-COMPLETE:$percentComplete
+END:VTODO
+END:VCALENDAR
+HI;
+        $obj = Reader::read($input);
+
+        $warnings = $obj->validate();
+        $messages = [];
+        foreach ($warnings as $warning) {
+            $messages[] = $warning['message'];
+        }
+
+        self::assertEquals($expectedMessages, $messages);
+    }
 }
