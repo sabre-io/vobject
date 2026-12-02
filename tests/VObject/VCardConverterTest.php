@@ -65,7 +65,7 @@ OUT;
         VERSION:4.0
         FN:Steve
         TEL;PREF=1;TYPE=HOME:+1 555 666 777
-        PHOTO:data:image/jpeg;base64,Zm9v
+        PHOTO;VALUE=URI:data:image/jpeg;base64\\,Zm9v
         PHOTO:data:image/gif;base64,Zm9v
         PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
         PHOTO:http://example.org/foo.png
@@ -78,7 +78,7 @@ BEGIN:VCARD
 VERSION:4.0
 FN:Steve
 TEL;PREF=1;TYPE=HOME:+1 555 666 777
-PHOTO:data:image/jpeg;base64,Zm9v
+PHOTO;VALUE=URI:data:image/jpeg;base64\\,Zm9v
 PHOTO:data:image/gif;base64,Zm9v
 PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
 PHOTO:http://example.org/foo.png
@@ -192,7 +192,7 @@ OUT;
         PRODID:foo
         FN:Steve
         TEL;PREF=1;TYPE=HOME:+1 555 666 777
-        PHOTO:data:image/jpeg;base64,Zm9v
+        PHOTO;VALUE=URI:data:image/jpeg;base64\\,Zm9v
         PHOTO:data:image/gif,foo
         PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
         PHOTO:http://example.org/foo.png
@@ -613,4 +613,33 @@ VCF;
             $vcard
         );
     }
+
+    public function testImageTypesArePreservedDuringBinaryConversion(): void
+    {
+        $input = <<<VCF
+BEGIN:VCARD
+VERSION:3.0
+FN:John Doe
+PHOTO;ENCODING=b;TYPE=HEIC:Zm9v
+PHOTO;ENCODING=b;TYPE=JPG:Zm9v
+END:VCARD
+VCF;
+
+        /** @var VCard $vcard */
+        $vcard = Reader::read($input);
+        $vcard = $vcard->convert(Document::VCARD40);
+        $serialized = $vcard->serialize();
+
+        self::assertStringContainsString('PHOTO;VALUE=URI:data:image/heic;base64\\,Zm9v', $serialized);
+        self::assertStringContainsString('PHOTO;VALUE=URI:data:image/jpeg;base64\\,Zm9v', $serialized);
+
+        /** @var VCard $vcard */
+        $vcard = Reader::read($serialized);
+        $vcard = $vcard->convert(Document::VCARD30);
+        $serialized = $vcard->serialize();
+
+        self::assertStringContainsString('PHOTO;ENCODING=b;TYPE=HEIC:Zm9v', $serialized);
+        self::assertStringContainsString('PHOTO;ENCODING=b;TYPE=JPEG:Zm9v', $serialized);
+    }
+
 }
