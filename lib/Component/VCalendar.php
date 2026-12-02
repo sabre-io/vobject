@@ -18,10 +18,10 @@ use Sabre\VObject\Recur\NoInstancesException;
  * @author Evert Pot (http://evertpot.com/)
  * @license http://sabre.io/license/ Modified BSD License
  *
- * @property VEvent VEVENT
- * @property VJournal VJOURNAL
- * @property Property\Text ORG
- * @property Property\FlatText METHOD
+ * @property VEvent            $VEVENT
+ * @property VJournal          $VJOURNAL
+ * @property Property\Text     $ORG
+ * @property Property\FlatText $METHOD
  */
 class VCalendar extends VObject\Document
 {
