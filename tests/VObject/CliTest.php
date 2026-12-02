@@ -305,8 +305,17 @@ VCF;
         }
 
         self::assertNotNull($triggeredWarning, 'A PHP warning was expected but never triggered.');
+
+        if (PHP_VERSION_ID < 80600) {
+            // Prior to PHP 8.6, the filename was in the text of the warning
+            $filenameInWarning = $inputFilename;
+        } else {
+            // From PHP 8.6 onwards, the filename is not in the text of the warning
+            $filenameInWarning = '';
+        }
+
         self::assertStringContainsString(
-            "fopen($inputFilename): Failed to open stream: No such file or directory",
+            "fopen($filenameInWarning): Failed to open stream: No such file or directory",
             $triggeredWarning
         );
         self::assertEquals($format, $this->cli->inputFormat);
