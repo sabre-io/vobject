@@ -273,12 +273,18 @@ class VCardConverter
         if (isset($parameters['TYPE'])) {
             $newTypes = [];
             foreach ($parameters['TYPE']->getParts() as $typePart) {
-                if (in_array(
-                    strtoupper((string) $typePart),
-                    ['JPEG', 'PNG', 'GIF'],
-                    true
-                )) {
-                    $mimeType = 'image/'.strtolower((string) $typePart);
+                $type = strtoupper((string) $typePart);
+                if ('JPG' === $type) {
+                    $type = 'JPEG';
+                }
+                if (str_starts_with($type, 'IMAGE/')) {
+                    $type = substr($type, 6);
+                }
+
+                if (in_array($type, ['JPEG', 'PNG', 'GIF', 'WEBP', 'HEIC', 'AVIF', 'BMP', 'TIFF', 'SVG'], true)) {
+                    if ('application/octet-stream' === $mimeType) {
+                        $mimeType = 'image/'.strtolower($type);
+                    }
                 } else {
                     $newTypes[] = $typePart;
                 }
@@ -336,16 +342,9 @@ class VCardConverter
         unset($value);
 
         $newProperty['ENCODING'] = 'b';
-        switch ($mimeType) {
-            case 'image/jpeg':
-                $newProperty['TYPE'] = 'JPEG';
-                break;
-            case 'image/png':
-                $newProperty['TYPE'] = 'PNG';
-                break;
-            case 'image/gif':
-                $newProperty['TYPE'] = 'GIF';
-                break;
+        if (str_starts_with($mimeType, 'image/')) {
+            $type = strtoupper(substr($mimeType, 6));
+            $newProperty['TYPE'] = 'JPEG' === $type ? 'JPEG' : $type;
         }
 
         return $newProperty;
