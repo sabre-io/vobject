@@ -119,11 +119,7 @@ class Json extends Parser
      */
     public function parseProperty(array $jProp): Property
     {
-        list(
-            $propertyName,
-            $parameters,
-            $valueType,
-        ) = $jProp;
+        [$propertyName, $parameters, $valueType] = $jProp;
 
         $propertyName = strtoupper((string) $propertyName);
 
