@@ -7,6 +7,7 @@ use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\InvalidDataException;
 use Sabre\VObject\Property\ICalendar\DateTime;
+use Sabre\VObject\Reader;
 use Sabre\VObject\Recur\EventIterator;
 use Sabre\VObject\Recur\MaxInstancesExceededException;
 use Sabre\VObject\Recur\NoInstancesException;
@@ -1436,6 +1437,37 @@ class MainTest extends TestCase
             ],
             $result
         );
+    }
+
+    public function testRDateTimeZone(): void
+    {
+        $input = <<<ICS
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//test//EN
+BEGIN:VEVENT
+UID:test
+DTSTAMP:20260101T000000Z
+DTSTART:20270104T100000Z
+DTEND:20270104T110000Z
+RDATE;TZID=Europe/Paris:20270108T100000
+SUMMARY:Test
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+        $it = new EventIterator(Reader::read($input), 'test');
+        $utc = new \DateTimeZone('UTC');
+        $result = [];
+
+        foreach ($it as $_) {
+            $result[] = $it->getDtStart()->setTimezone($utc)->format('Y-m-d H:i e');
+        }
+
+        self::assertSame([
+            '2027-01-04 10:00 UTC',
+            '2027-01-08 09:00 UTC',
+        ], $result);
     }
 
     /**
