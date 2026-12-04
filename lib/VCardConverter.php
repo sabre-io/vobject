@@ -326,13 +326,15 @@ class VCardConverter
             'BINARY'
         );
 
-        $mimeType = substr((string) $value, 5, strpos((string) $value, ',') - 5);
-        if (strpos($mimeType, ';')) {
-            $mimeType = substr($mimeType, 0, strpos($mimeType, ';'));
-            $newProperty->setValue(base64_decode(substr((string) $value, strpos((string) $value, ',') + 1), true));
-        } else {
-            $newProperty->setValue(substr((string) $value, strpos((string) $value, ',') + 1));
+        $metaType = substr((string) $value, 5, strpos((string) $value, ',') - 5);
+        $data = substr((string) $value, strpos((string) $value, ',') + 1);
+        $metaTypeParts = explode(';', $metaType);
+        $isBase64 = 'base64' === strtolower((string) end($metaTypeParts));
+        if ($isBase64) {
+            array_pop($metaTypeParts);
         }
+        $mimeType = $metaTypeParts[0];
+        $newProperty->setValue($isBase64 ? base64_decode($data, true) : rawurldecode($data));
         unset($value);
 
         $newProperty['ENCODING'] = 'b';
