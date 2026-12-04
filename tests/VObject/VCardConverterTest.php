@@ -184,6 +184,41 @@ OUT;
     /**
      * @throws InvalidDataException
      */
+    public function testConvert40to30DataUriParametersAndEncoding(): void
+    {
+        $input = <<<IN_WRAP
+        BEGIN:VCARD
+        VERSION:4.0
+        FN:Steve
+        PHOTO:data:image/png;charset=x,foo
+        PHOTO:data:image/png,a%20b
+        PHOTO:data:;base64,Zm9v
+        END:VCARD
+        IN_WRAP;
+
+        $output = <<<OUT
+BEGIN:VCARD
+VERSION:3.0
+FN:Steve
+PHOTO;ENCODING=b;TYPE=PNG:Zm9v
+PHOTO;ENCODING=b;TYPE=PNG:YSBi
+PHOTO;ENCODING=b:Zm9v
+END:VCARD
+OUT;
+
+        /** @var VCard $vcard */
+        $vcard = Reader::read($input);
+        $vcard = $vcard->convert(Document::VCARD30);
+
+        self::assertVObjectEqualsVObject(
+            $output,
+            $vcard
+        );
+    }
+
+    /**
+     * @throws InvalidDataException
+     */
     public function testConvert40to30(): void
     {
         $input = <<<IN_WRAP
