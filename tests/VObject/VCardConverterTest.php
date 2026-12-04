@@ -70,7 +70,7 @@ OUT;
         PHOTO;X-PARAM=FOO:data:image/png;base64,Zm9v
         PHOTO:http://example.org/foo.png
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -154,7 +154,7 @@ OUT;
         PHOTO;X-PARAM=FOO;ENCODING=b;TYPE=PNG:Zm9v
         PHOTO;VALUE=URI:http://example.org/foo.png
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -198,7 +198,7 @@ OUT;
         PHOTO:http://example.org/foo.png
         KIND:ORG
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -211,6 +211,45 @@ PHOTO;ENCODING=b;TYPE=GIF:Zm9v
 PHOTO;ENCODING=b;TYPE=PNG;X-PARAM=FOO:Zm9v
 PHOTO;VALUE=URI:http://example.org/foo.png
 X-ABSHOWAS:COMPANY
+END:VCARD
+
+OUT;
+
+        /** @var VCard $vcard */
+        $vcard = Reader::read($input);
+        $vcard = $vcard->convert(Document::VCARD30);
+
+        self::assertVObjectEqualsVObject(
+            $output,
+            $vcard
+        );
+    }
+
+    public function testConvert40to30DataUriParameters(): void
+    {
+        $input = <<<IN_WRAP
+        BEGIN:VCARD
+        VERSION:4.0
+        PRODID:foo
+        FN:Test
+        PHOTO:data:image/png;charset=x,foo
+        PHOTO:data:image/png,a%20b
+        PHOTO:data:;base64,Zm9v
+        PHOTO:data:image/png;base64,Zm9v%3D
+        PHOTO:DATA:image/png;base64,Zm9v
+        END:VCARD
+
+        IN_WRAP;
+
+        $output = <<<OUT
+BEGIN:VCARD
+VERSION:3.0
+FN:Test
+PHOTO;ENCODING=b;TYPE=PNG:Zm9v
+PHOTO;ENCODING=b;TYPE=PNG:YSBi
+PHOTO;ENCODING=b:Zm9v
+PHOTO;VALUE=URI:data:image/png;base64\\,Zm9v%3D
+PHOTO;ENCODING=b;TYPE=PNG:Zm9v
 END:VCARD
 
 OUT;
@@ -238,7 +277,7 @@ OUT;
         X-ADDRESSBOOKSERVER-MEMBER:mailto:someone@example.com
         X-ADDRESSBOOKSERVER-MEMBER:mailto:sometwo@example.com
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -292,7 +331,7 @@ OUT;
         PRODID:foo
         BDAY;X-APPLE-OMIT-YEAR=1604:1604-04-16
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -351,7 +390,7 @@ OUT;
         PHOTO;VALUE=URI:http://example.org/foo.png
         X-ABShowAs:COMPANY
         END:VCARD
-        
+
         IN_WRAP;
 
         /** @var VCard $vcard */
@@ -370,7 +409,7 @@ OUT;
         VERSION:3.0
         PRODID:foo
         END:VCARD
-        
+
         IN_WRAP;
 
         /** @var VCard $vcard */
@@ -389,7 +428,7 @@ OUT;
         PRODID:foo
         KIND:INDIVIDUAL
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<OUT
@@ -436,7 +475,7 @@ OUT;
         VERSION:4.0
         ITEM1.ANNIVERSARY:20081210
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<'OUT'
@@ -486,7 +525,7 @@ OUT;
         ITEM2.ANNIVERSARY:20091210
         ITEM3.ANNIVERSARY:20101210
         END:VCARD
-        
+
         IN_WRAP;
 
         $output = <<<'OUT'
