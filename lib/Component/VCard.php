@@ -90,7 +90,7 @@ class VCard extends VObject\Document
         'URL' => VObject\Property\Uri::class,
         'UID' => VObject\Property\FlatText::class,
         'VERSION' => VObject\Property\FlatText::class,
-        'KEY' => VObject\Property\FlatText::class,
+        'KEY' => VObject\Property\Binary::class,
         'TZ' => VObject\Property\Text::class,
 
         // vCard 3.0 properties

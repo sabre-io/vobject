@@ -2571,7 +2571,7 @@ XML,
      <text>application/pgp-keys</text>
     </mediatype>
    </parameters>
-   <text>ftp://example.com/keys/jdoe</text>
+   <uri>ftp://example.com/keys/jdoe</uri>
   </key>
  </vcard>
 </vcards>
