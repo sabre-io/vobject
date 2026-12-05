@@ -401,9 +401,13 @@ class VCardConverter
 
             switch ($param->name) {
                 case 'ENCODING':
-                    // This value only existed in vCard 2.1, and should be
-                    // removed for anything else.
-                    if ('QUOTED-PRINTABLE' !== strtoupper((string) $param->getValue())) {
+                    $encoding = strtoupper((string) $param->getValue());
+                    // vCard 3.0 spells the base64 encoding token "b" rather
+                    // than vCard 2.1's "BASE64". Quoted-printable no longer
+                    // exists and is removed.
+                    if ('BASE64' === $encoding) {
+                        $newProperty->add($param->name, 'b');
+                    } elseif ('QUOTED-PRINTABLE' !== $encoding) {
                         $newProperty->add($param->name, $param->getParts());
                     }
                     break;
