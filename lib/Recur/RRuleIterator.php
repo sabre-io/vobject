@@ -632,6 +632,10 @@ class RRuleIterator implements \Iterator
                             $date = $date->sub(new \DateInterval('P'.abs($byYearDay + 1).'D'));
                         }
 
+                        if ((int) $date->format('Y') !== (int) $currentYear) {
+                            continue;
+                        }
+
                         if ($date > $this->currentDate && in_array((int) $date->format('N'), $dayOffsets, true)) {
                             $checkDates[] = $date;
                         }
