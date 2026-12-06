@@ -563,6 +563,23 @@ abstract class Property extends Node implements \Stringable
             }
         }
 
+        if (($value = $this->offsetGet('VALUE')) && 'BINARY' === strtoupper((string) $value)) {
+            $documentType = $this->root->getDocumentType();
+            if (Document::VCARD40 === $documentType) {
+                $warnings[] = [
+                    'level' => 3,
+                    'message' => 'VALUE=BINARY is not valid in vCard 4.',
+                    'node' => $this,
+                ];
+            } elseif (Document::VCARD30 === $documentType && !in_array($this->name, ['PHOTO', 'LOGO', 'SOUND', 'KEY'], true)) {
+                $warnings[] = [
+                    'level' => 3,
+                    'message' => 'VALUE=BINARY is only valid for the PHOTO, LOGO, SOUND and KEY properties in vCard 3.',
+                    'node' => $this,
+                ];
+            }
+        }
+
         // Validating inner parameters
         foreach ($this->parameters as $param) {
             $warnings = array_merge($warnings, $param->validate($options));
