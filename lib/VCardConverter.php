@@ -272,13 +272,14 @@ class VCardConverter
         // See if we can find a better mimetype.
         if (isset($parameters['TYPE'])) {
             $newTypes = [];
+            $isImageProperty = in_array($newProperty->name, ['PHOTO', 'LOGO'], true);
             foreach ($parameters['TYPE']->getParts() as $typePart) {
-                if (in_array(
-                    strtoupper((string) $typePart),
-                    ['JPEG', 'PNG', 'GIF'],
-                    true
-                )) {
-                    $mimeType = 'image/'.strtolower((string) $typePart);
+                $typeMimeType = $this->imageTypeToMimeType((string) $typePart, $isImageProperty);
+
+                if (null !== $typeMimeType) {
+                    if ('application/octet-stream' === $mimeType) {
+                        $mimeType = $typeMimeType;
+                    }
                 } else {
                     $newTypes[] = $typePart;
                 }
@@ -296,6 +297,42 @@ class VCardConverter
         $newProperty->setValue('data:'.$mimeType.';base64,'.base64_encode((string) $value));
 
         return $newProperty;
+    }
+
+    /**
+     * Returns the image MIME type represented by a vCard TYPE value.
+     *
+     * vCard 3 image properties permit any IANA-registered or non-standard
+     * image format name, so the short form maps generically to image/<type>.
+     * Values that already are image MIME types are preserved, and JPG is
+     * normalized to the registered JPEG subtype.
+     */
+    private function imageTypeToMimeType(string $type, bool $allowShortName): ?string
+    {
+        if (str_starts_with(strtolower($type), 'image/')) {
+            $subtype = substr($type, 6);
+            if ('' !== $subtype && 1 === preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/', $subtype)) {
+                return 'image/'.strtolower($subtype);
+            }
+
+            return null;
+        }
+
+        if (!$allowShortName || '' === $type || 1 !== preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/', $type)) {
+            return null;
+        }
+
+        // Real-world vCards sometimes use the generic usage types on photos.
+        // They are not image formats and must survive the conversion.
+        if (in_array(strtoupper($type), ['HOME', 'WORK', 'PREF'], true)) {
+            return null;
+        }
+
+        if (0 === strcasecmp($type, 'jpg')) {
+            $type = 'jpeg';
+        }
+
+        return 'image/'.strtolower($type);
     }
 
     /**
@@ -336,16 +373,9 @@ class VCardConverter
         unset($value);
 
         $newProperty['ENCODING'] = 'b';
-        switch ($mimeType) {
-            case 'image/jpeg':
-                $newProperty['TYPE'] = 'JPEG';
-                break;
-            case 'image/png':
-                $newProperty['TYPE'] = 'PNG';
-                break;
-            case 'image/gif':
-                $newProperty['TYPE'] = 'GIF';
-                break;
+        if (str_starts_with($mimeType, 'image/')) {
+            $type = strtoupper(substr($mimeType, 6));
+            $newProperty['TYPE'] = 'JPEG' === $type ? 'JPEG' : $type;
         }
 
         return $newProperty;
