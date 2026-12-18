@@ -956,6 +956,52 @@ class RRuleIteratorTest extends TestCase
         ];
     }
 
+    /**
+     * BYDAY with a numeric prefix, or SU, never matched in the yearly
+     * BYYEARDAY loop, which then ran forever.
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('yearlyByYearDayByDayProvider')]
+    public function testYearlyByYearDayByDayPrefixOrSunday(string $rule, array $expected): void
+    {
+        $this->parse($rule, '2026-01-05 09:00:00', $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string[]}>
+     */
+    public static function yearlyByYearDayByDayProvider(): array
+    {
+        return [
+            'numeric prefix' => [
+                'FREQ=YEARLY;BYYEARDAY=100;BYDAY=1MO',
+                ['2026-01-05 09:00:00', '2034-04-10 09:00:00', '2040-04-09 09:00:00'],
+            ],
+            'sunday' => [
+                'FREQ=YEARLY;BYYEARDAY=100;BYDAY=SU',
+                ['2026-01-05 09:00:00', '2028-04-09 09:00:00', '2033-04-10 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
+     * Every 400 years a year day falls on the same weekday, so this rule
+     * never matches. The loop must stop at 9999-12-31 instead of running
+     * forever.
+     */
+    public function testYearlyByYearDayByDayNeverMatches(): void
+    {
+        $this->parse(
+            'FREQ=YEARLY;INTERVAL=400;BYYEARDAY=100;BYDAY=MO',
+            '2026-01-05 09:00:00',
+            ['2026-01-05 09:00:00'],
+            null,
+            'UTC',
+            true
+        );
+    }
+
     public function testYearlyByMonthInvalidValue1(): void
     {
         $this->expectException(InvalidDataException::class);

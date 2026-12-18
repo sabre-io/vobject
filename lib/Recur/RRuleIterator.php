@@ -609,8 +609,11 @@ class RRuleIterator implements \Iterator
             if (null !== $this->byYearDay) { // byYearDay is an array with values from -366 to -1, or 1 to 366
                 $dayOffsets = [];
                 if ($this->byDay) {
-                    foreach ($this->byDay as $byDay) {
-                        $dayOffsets[] = $this->dayMap[$byDay];
+                    // These are compared with format('N'), where Sunday is 7,
+                    // not 0. A numeric prefix such as 1MO has no meaning
+                    // here and is ignored, as in getDays().
+                    foreach ($this->getDays() as $day) {
+                        $dayOffsets[] = 0 === $day ? 7 : $day;
                     }
                 } else {   // default is Monday-Sunday
                     $dayOffsets = [1, 2, 3, 4, 5, 6, 7];
@@ -645,6 +648,15 @@ class RRuleIterator implements \Iterator
 
                     // if there is no date found, check the next year
                     $currentYear += $this->interval;
+
+                    // A weekday that never falls on these year days, for
+                    // example with INTERVAL=28, would make this loop run
+                    // forever, so stop at 9999-12-31 like the other loops.
+                    if ($currentYear > 9999) {
+                        $this->currentDate = null;
+
+                        return;
+                    }
                 }
             }
 
