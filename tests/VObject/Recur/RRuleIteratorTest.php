@@ -1002,6 +1002,21 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    /**
+     * Every BYDAY entry used to cost a walk through the month, in every
+     * month the iterator looked at. A rule that never matches looks at
+     * every month until UNTIL (or 9999-12-31), so a long list of repeated
+     * entries took over a minute here.
+     */
+    public function testMonthlyLongByDayList(): void
+    {
+        $this->parse(
+            'FREQ=MONTHLY;BYSETPOS=6;BYDAY='.implode(',', array_fill(0, 10000, 'MO')).';UNTIL=20301231T000000Z',
+            '2026-01-05 09:00:00',
+            ['2026-01-05 09:00:00']
+        );
+    }
+
     public function testYearlyByMonthInvalidValue1(): void
     {
         $this->expectException(InvalidDataException::class);

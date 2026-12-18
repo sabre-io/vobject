@@ -828,7 +828,9 @@ class RRuleIterator implements \Iterator
                             throw new InvalidDataException('Invalid part in BYDAY clause: '.$part);
                         }
                     }
-                    $this->byDay = $value;
+                    // A repeated entry adds nothing, but every entry costs
+                    // time in every month that is looked at.
+                    $this->byDay = array_values(array_unique($value));
                     break;
 
                 case 'BYMONTHDAY':
@@ -926,24 +928,32 @@ class RRuleIterator implements \Iterator
         // Our strategy is to simply go through the byDays, advance the date to
         // that point and add it to the results.
         if ($this->byDay) {
+            // The days of the month for each weekday, worked out once per
+            // weekday even if BYDAY names it several times (MO,1MO,-1MO).
+            $allDayHits = [];
             foreach ($this->byDay as $day) {
                 $dayName = $this->dayNames[$this->dayMap[substr((string) $day, -2)]];
 
-                // Dayname will be something like 'wednesday'. Now we need to find
-                // all wednesdays in this month.
-                $dayHits = [];
+                if (!isset($allDayHits[$dayName])) {
+                    // Dayname will be something like 'wednesday'. Now we need to find
+                    // all wednesdays in this month.
+                    $dayHits = [];
 
-                // workaround for missing 'first day of the month' support in hhvm
-                $checkDate = new \DateTime($startDate->format('Y-m-1'));
-                // workaround modify always advancing the date even if the current day is a $dayName in hhvm
-                if ($checkDate->format('l') !== $dayName) {
-                    $checkDate = $checkDate->modify($dayName);
+                    // workaround for missing 'first day of the month' support in hhvm
+                    $checkDate = new \DateTime($startDate->format('Y-m-1'));
+                    // workaround modify always advancing the date even if the current day is a $dayName in hhvm
+                    if ($checkDate->format('l') !== $dayName) {
+                        $checkDate = $checkDate->modify($dayName);
+                    }
+
+                    do {
+                        $dayHits[] = $checkDate->format('j');
+                        $checkDate = $checkDate->modify('next '.$dayName);
+                    } while ($checkDate->format('n') === $startDate->format('n'));
+
+                    $allDayHits[$dayName] = $dayHits;
                 }
-
-                do {
-                    $dayHits[] = $checkDate->format('j');
-                    $checkDate = $checkDate->modify('next '.$dayName);
-                } while ($checkDate->format('n') === $startDate->format('n'));
+                $dayHits = $allDayHits[$dayName];
 
                 // So now we have 'all wednesdays' for month. It is however
                 // possible that the user only really wanted the 1st, 2nd or last
