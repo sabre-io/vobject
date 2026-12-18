@@ -264,6 +264,81 @@ class RRuleIteratorTest extends TestCase
     }
 
     /**
+     * BYMONTH limits every frequency except YEARLY (RFC 5545, 3.3.10), but
+     * it was ignored for HOURLY, WEEKLY, MONTHLY and for DAILY without
+     * BYDAY or BYHOUR.
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('byMonthLimitProvider')]
+    public function testByMonthLimit(string $rule, array $expected): void
+    {
+        $this->parse($rule, '2026-01-05 09:00:00', $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string[]}>
+     */
+    public static function byMonthLimitProvider(): array
+    {
+        return [
+            'hourly' => [
+                'FREQ=HOURLY;INTERVAL=12;BYMONTH=3',
+                ['2026-01-05 09:00:00', '2026-03-01 09:00:00', '2026-03-01 21:00:00', '2026-03-02 09:00:00'],
+            ],
+            'daily' => [
+                'FREQ=DAILY;BYMONTH=3',
+                ['2026-01-05 09:00:00', '2026-03-01 09:00:00', '2026-03-02 09:00:00', '2026-03-03 09:00:00'],
+            ],
+            'weekly' => [
+                'FREQ=WEEKLY;BYMONTH=3',
+                ['2026-01-05 09:00:00', '2026-03-02 09:00:00', '2026-03-09 09:00:00', '2026-03-16 09:00:00'],
+            ],
+            'monthly' => [
+                'FREQ=MONTHLY;BYMONTH=3,4',
+                ['2026-01-05 09:00:00', '2026-03-05 09:00:00', '2026-04-05 09:00:00', '2027-03-05 09:00:00'],
+            ],
+            'monthly by day' => [
+                'FREQ=MONTHLY;BYDAY=1MO;BYMONTH=3',
+                ['2026-01-05 09:00:00', '2026-03-02 09:00:00', '2027-03-01 09:00:00', '2028-03-06 09:00:00'],
+            ],
+            'count counts only the months in BYMONTH' => [
+                'FREQ=DAILY;BYMONTH=3;COUNT=3',
+                ['2026-01-05 09:00:00', '2026-03-01 09:00:00', '2026-03-02 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
+     * Every twelfth month from January is never March, so after DTSTART
+     * there are no occurrences, and the search must end.
+     */
+    public function testByMonthLimitNeverMatches(): void
+    {
+        $this->parse(
+            'FREQ=MONTHLY;INTERVAL=12;BYMONTH=3',
+            '2026-01-05 09:00:00',
+            ['2026-01-05 09:00:00'],
+            null,
+            'UTC',
+            true
+        );
+    }
+
+    /**
+     * Dates after 2038 have no integer timestamp on 32-bit PHP, so the
+     * BYMONTH check must not need one.
+     */
+    public function testByMonthLimitAfter2038(): void
+    {
+        $this->parse(
+            'FREQ=DAILY;COUNT=3;BYMONTH=3',
+            '2040-03-01 09:00:00',
+            ['2040-03-01 09:00:00', '2040-03-02 09:00:00', '2040-03-03 09:00:00']
+        );
+    }
+
+    /**
      * This test can take some seconds to complete.
      * The "large" annotation means phpunit will let it run for
      * up to 60 seconds by default.
