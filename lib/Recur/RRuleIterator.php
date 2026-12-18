@@ -801,6 +801,11 @@ class RRuleIterator implements \Iterator
 
                 case 'BYHOUR':
                     $this->byHour = (array) $value;
+                    foreach ($this->byHour as $byHour) {
+                        if (!is_numeric($byHour) || (int) $byHour < 0 || (int) $byHour > 23) {
+                            throw new InvalidDataException('BYHOUR in RRULE must have value(s) between 0 and 23!');
+                        }
+                    }
                     break;
 
                 case 'BYDAY':

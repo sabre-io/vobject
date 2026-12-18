@@ -882,6 +882,33 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    /**
+     * A BYHOUR value that no hour of the day matches used to make
+     * nextWeekly() loop forever and nextDaily() walk hour by hour to
+     * 9999-12-31.
+     */
+    #[DataProvider('invalidByHourProvider')]
+    public function testByHourInvalidValue(string $rule): void
+    {
+        $this->expectException(InvalidDataException::class);
+        $this->parse($rule, '2026-01-05 09:00:00', []);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidByHourProvider(): array
+    {
+        return [
+            'weekly 24' => ['FREQ=WEEKLY;BYHOUR=24'],
+            'weekly 99' => ['FREQ=WEEKLY;BYDAY=MO;BYHOUR=99'],
+            'weekly negative' => ['FREQ=WEEKLY;BYHOUR=-1'],
+            'daily 24' => ['FREQ=DAILY;BYHOUR=24'],
+            'daily text' => ['FREQ=DAILY;BYHOUR=9,bla'],
+            'daily empty' => ['FREQ=DAILY;BYHOUR='],
+        ];
+    }
+
     public function testYearlyByMonthInvalidValue1(): void
     {
         $this->expectException(InvalidDataException::class);
