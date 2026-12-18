@@ -806,6 +806,7 @@ class RRuleIterator implements \Iterator
                             throw new InvalidDataException('BYHOUR in RRULE must have value(s) between 0 and 23!');
                         }
                     }
+                    $this->byHour = self::normalizeNumbers($this->byHour);
                     break;
 
                 case 'BYDAY':
@@ -847,6 +848,7 @@ class RRuleIterator implements \Iterator
                             throw new InvalidDataException('BYMONTH in RRULE must have value(s) between 1 and 12!');
                         }
                     }
+                    $this->byMonth = self::normalizeNumbers($this->byMonth);
                     break;
 
                 case 'BYSETPOS':
@@ -861,6 +863,25 @@ class RRuleIterator implements \Iterator
                     throw new InvalidDataException('Not supported: '.strtoupper($key));
             }
         }
+    }
+
+    /**
+     * Writes numeric RRULE values the way DateTime::format('G') and
+     * format('n') write them, without leading zeros or signs, so that
+     * BYHOUR=09 matches the hour '9' and BYMONTH=01 matches the month '1'.
+     *
+     * @param array<mixed> $values
+     *
+     * @return list<string>
+     */
+    private static function normalizeNumbers(array $values): array
+    {
+        $normalized = [];
+        foreach ($values as $value) {
+            $normalized[] = (string) (int) $value;
+        }
+
+        return $normalized;
     }
 
     /**

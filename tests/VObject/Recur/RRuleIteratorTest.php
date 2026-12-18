@@ -909,6 +909,53 @@ class RRuleIteratorTest extends TestCase
         ];
     }
 
+    /**
+     * Zero-padded BYHOUR and BYMONTH values are valid, but were compared as
+     * strings with the unpadded hour and month, so they never matched and
+     * the iterator looped forever (or until 9999-12-31).
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('zeroPaddedProvider')]
+    public function testZeroPaddedValues(string $rule, string $start, array $expected): void
+    {
+        $this->parse($rule, $start, $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string, string[]}>
+     */
+    public static function zeroPaddedProvider(): array
+    {
+        return [
+            'weekly BYHOUR' => [
+                'FREQ=WEEKLY;BYDAY=MO;BYHOUR=09,17',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-05 17:00:00', '2026-01-12 09:00:00', '2026-01-12 17:00:00'],
+            ],
+            'daily BYHOUR' => [
+                'FREQ=DAILY;BYHOUR=09,17',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-05 17:00:00', '2026-01-06 09:00:00', '2026-01-06 17:00:00'],
+            ],
+            'daily BYMONTH' => [
+                'FREQ=DAILY;BYDAY=MO;BYMONTH=02',
+                '2026-01-30 09:00:00',
+                ['2026-01-30 09:00:00', '2026-02-02 09:00:00', '2026-02-09 09:00:00'],
+            ],
+            'yearly BYMONTH' => [
+                'FREQ=YEARLY;BYMONTH=03',
+                '2026-03-10 09:00:00',
+                ['2026-03-10 09:00:00', '2027-03-10 09:00:00', '2028-03-10 09:00:00'],
+            ],
+            'yearly BYMONTH BYDAY' => [
+                'FREQ=YEARLY;BYMONTH=01;BYDAY=MO',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-12 09:00:00', '2026-01-19 09:00:00', '2026-01-26 09:00:00', '2027-01-04 09:00:00'],
+            ],
+        ];
+    }
+
     public function testYearlyByMonthInvalidValue1(): void
     {
         $this->expectException(InvalidDataException::class);
