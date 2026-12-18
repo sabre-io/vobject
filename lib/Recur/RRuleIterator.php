@@ -571,8 +571,11 @@ class RRuleIterator implements \Iterator
             if (null !== $this->byWeekNo) { // byWeekNo is an array with values from -53 to -1, or 1 to 53
                 $dayOffsets = [];
                 if ($this->byDay) {
-                    foreach ($this->byDay as $byDay) {
-                        $dayOffsets[] = $this->dayMap[$byDay];
+                    // These are ISO weekdays for setISODate(), where Sunday
+                    // is 7, not 0. A numeric prefix such as 1MO has no
+                    // meaning here and is ignored, as in getDays().
+                    foreach ($this->getDays() as $day) {
+                        $dayOffsets[] = 0 === $day ? 7 : $day;
                     }
                 } else {   // default is Monday
                     $dayOffsets[] = 1;
@@ -609,8 +612,11 @@ class RRuleIterator implements \Iterator
             if (null !== $this->byYearDay) { // byYearDay is an array with values from -366 to -1, or 1 to 366
                 $dayOffsets = [];
                 if ($this->byDay) {
-                    foreach ($this->byDay as $byDay) {
-                        $dayOffsets[] = $this->dayMap[$byDay];
+                    // These are compared with format('N'), where Sunday is 7,
+                    // not 0. A numeric prefix such as 1MO has no meaning
+                    // here and is ignored, as in getDays().
+                    foreach ($this->getDays() as $day) {
+                        $dayOffsets[] = 0 === $day ? 7 : $day;
                     }
                 } else {   // default is Monday-Sunday
                     $dayOffsets = [1, 2, 3, 4, 5, 6, 7];
@@ -645,6 +651,15 @@ class RRuleIterator implements \Iterator
 
                     // if there is no date found, check the next year
                     $currentYear += $this->interval;
+
+                    // A weekday that never falls on these year days, for
+                    // example with INTERVAL=28, would make this loop run
+                    // forever, so stop at 9999-12-31 like the other loops.
+                    if ($currentYear > 9999) {
+                        $this->currentDate = null;
+
+                        return;
+                    }
                 }
             }
 
@@ -801,6 +816,12 @@ class RRuleIterator implements \Iterator
 
                 case 'BYHOUR':
                     $this->byHour = (array) $value;
+                    foreach ($this->byHour as $byHour) {
+                        if (!is_numeric($byHour) || (int) $byHour < 0 || (int) $byHour > 23) {
+                            throw new InvalidDataException('BYHOUR in RRULE must have value(s) between 0 and 23!');
+                        }
+                    }
+                    $this->byHour = self::normalizeNumbers($this->byHour);
                     break;
 
                 case 'BYDAY':
@@ -810,7 +831,9 @@ class RRuleIterator implements \Iterator
                             throw new InvalidDataException('Invalid part in BYDAY clause: '.$part);
                         }
                     }
-                    $this->byDay = $value;
+                    // A repeated entry adds nothing, but every entry costs
+                    // time in every month that is looked at.
+                    $this->byDay = array_values(array_unique($value));
                     break;
 
                 case 'BYMONTHDAY':
@@ -842,6 +865,7 @@ class RRuleIterator implements \Iterator
                             throw new InvalidDataException('BYMONTH in RRULE must have value(s) between 1 and 12!');
                         }
                     }
+                    $this->byMonth = self::normalizeNumbers($this->byMonth);
                     break;
 
                 case 'BYSETPOS':
@@ -856,6 +880,25 @@ class RRuleIterator implements \Iterator
                     throw new InvalidDataException('Not supported: '.strtoupper($key));
             }
         }
+    }
+
+    /**
+     * Writes numeric RRULE values the way DateTime::format('G') and
+     * format('n') write them, without leading zeros or signs, so that
+     * BYHOUR=09 matches the hour '9' and BYMONTH=01 matches the month '1'.
+     *
+     * @param array<mixed> $values
+     *
+     * @return list<string>
+     */
+    private static function normalizeNumbers(array $values): array
+    {
+        $normalized = [];
+        foreach ($values as $value) {
+            $normalized[] = (string) (int) $value;
+        }
+
+        return $normalized;
     }
 
     /**
@@ -888,24 +931,32 @@ class RRuleIterator implements \Iterator
         // Our strategy is to simply go through the byDays, advance the date to
         // that point and add it to the results.
         if ($this->byDay) {
+            // The days of the month for each weekday, worked out once per
+            // weekday even if BYDAY names it several times (MO,1MO,-1MO).
+            $allDayHits = [];
             foreach ($this->byDay as $day) {
                 $dayName = $this->dayNames[$this->dayMap[substr((string) $day, -2)]];
 
-                // Dayname will be something like 'wednesday'. Now we need to find
-                // all wednesdays in this month.
-                $dayHits = [];
+                if (!isset($allDayHits[$dayName])) {
+                    // Dayname will be something like 'wednesday'. Now we need to find
+                    // all wednesdays in this month.
+                    $dayHits = [];
 
-                // workaround for missing 'first day of the month' support in hhvm
-                $checkDate = new \DateTime($startDate->format('Y-m-1'));
-                // workaround modify always advancing the date even if the current day is a $dayName in hhvm
-                if ($checkDate->format('l') !== $dayName) {
-                    $checkDate = $checkDate->modify($dayName);
+                    // workaround for missing 'first day of the month' support in hhvm
+                    $checkDate = new \DateTime($startDate->format('Y-m-1'));
+                    // workaround modify always advancing the date even if the current day is a $dayName in hhvm
+                    if ($checkDate->format('l') !== $dayName) {
+                        $checkDate = $checkDate->modify($dayName);
+                    }
+
+                    do {
+                        $dayHits[] = $checkDate->format('j');
+                        $checkDate = $checkDate->modify('next '.$dayName);
+                    } while ($checkDate->format('n') === $startDate->format('n'));
+
+                    $allDayHits[$dayName] = $dayHits;
                 }
-
-                do {
-                    $dayHits[] = $checkDate->format('j');
-                    $checkDate = $checkDate->modify('next '.$dayName);
-                } while ($checkDate->format('n') === $startDate->format('n'));
+                $dayHits = $allDayHits[$dayName];
 
                 // So now we have 'all wednesdays' for month. It is however
                 // possible that the user only really wanted the 1st, 2nd or last

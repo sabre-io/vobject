@@ -882,6 +882,170 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    /**
+     * A BYHOUR value that no hour of the day matches used to make
+     * nextWeekly() loop forever and nextDaily() walk hour by hour to
+     * 9999-12-31.
+     */
+    #[DataProvider('invalidByHourProvider')]
+    public function testByHourInvalidValue(string $rule): void
+    {
+        $this->expectException(InvalidDataException::class);
+        $this->parse($rule, '2026-01-05 09:00:00', []);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidByHourProvider(): array
+    {
+        return [
+            'weekly 24' => ['FREQ=WEEKLY;BYHOUR=24'],
+            'weekly 99' => ['FREQ=WEEKLY;BYDAY=MO;BYHOUR=99'],
+            'weekly negative' => ['FREQ=WEEKLY;BYHOUR=-1'],
+            'daily 24' => ['FREQ=DAILY;BYHOUR=24'],
+            'daily text' => ['FREQ=DAILY;BYHOUR=9,bla'],
+            'daily empty' => ['FREQ=DAILY;BYHOUR='],
+        ];
+    }
+
+    /**
+     * Zero-padded BYHOUR and BYMONTH values are valid, but were compared as
+     * strings with the unpadded hour and month, so they never matched and
+     * the iterator looped forever (or until 9999-12-31).
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('zeroPaddedProvider')]
+    public function testZeroPaddedValues(string $rule, string $start, array $expected): void
+    {
+        $this->parse($rule, $start, $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string, string[]}>
+     */
+    public static function zeroPaddedProvider(): array
+    {
+        return [
+            'weekly BYHOUR' => [
+                'FREQ=WEEKLY;BYDAY=MO;BYHOUR=09,17',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-05 17:00:00', '2026-01-12 09:00:00', '2026-01-12 17:00:00'],
+            ],
+            'daily BYHOUR' => [
+                'FREQ=DAILY;BYHOUR=09,17',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-05 17:00:00', '2026-01-06 09:00:00', '2026-01-06 17:00:00'],
+            ],
+            'daily BYMONTH' => [
+                'FREQ=DAILY;BYDAY=MO;BYMONTH=02',
+                '2026-01-30 09:00:00',
+                ['2026-01-30 09:00:00', '2026-02-02 09:00:00', '2026-02-09 09:00:00'],
+            ],
+            'yearly BYMONTH' => [
+                'FREQ=YEARLY;BYMONTH=03',
+                '2026-03-10 09:00:00',
+                ['2026-03-10 09:00:00', '2027-03-10 09:00:00', '2028-03-10 09:00:00'],
+            ],
+            'yearly BYMONTH BYDAY' => [
+                'FREQ=YEARLY;BYMONTH=01;BYDAY=MO',
+                '2026-01-05 09:00:00',
+                ['2026-01-05 09:00:00', '2026-01-12 09:00:00', '2026-01-19 09:00:00', '2026-01-26 09:00:00', '2027-01-04 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
+     * BYDAY with a numeric prefix, or SU, never matched in the yearly
+     * BYYEARDAY loop, which then ran forever.
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('yearlyByYearDayByDayProvider')]
+    public function testYearlyByYearDayByDayPrefixOrSunday(string $rule, array $expected): void
+    {
+        $this->parse($rule, '2026-01-05 09:00:00', $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string[]}>
+     */
+    public static function yearlyByYearDayByDayProvider(): array
+    {
+        return [
+            'numeric prefix' => [
+                'FREQ=YEARLY;BYYEARDAY=100;BYDAY=1MO',
+                ['2026-01-05 09:00:00', '2034-04-10 09:00:00', '2040-04-09 09:00:00'],
+            ],
+            'sunday' => [
+                'FREQ=YEARLY;BYYEARDAY=100;BYDAY=SU',
+                ['2026-01-05 09:00:00', '2028-04-09 09:00:00', '2033-04-10 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
+     * Every 400 years a year day falls on the same weekday, so this rule
+     * never matches. The loop must stop at 9999-12-31 instead of running
+     * forever.
+     */
+    public function testYearlyByYearDayByDayNeverMatches(): void
+    {
+        $this->parse(
+            'FREQ=YEARLY;INTERVAL=400;BYYEARDAY=100;BYDAY=MO',
+            '2026-01-05 09:00:00',
+            ['2026-01-05 09:00:00'],
+            null,
+            'UTC',
+            true
+        );
+    }
+
+    /**
+     * BYDAY=SU gave the Sunday before the week, and a numeric prefix such
+     * as 1MO gave a warning and the same wrong Sunday.
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('yearlyByWeekNoByDayProvider')]
+    public function testYearlyByWeekNoByDayPrefixOrSunday(string $rule, array $expected): void
+    {
+        $this->parse($rule, '2026-01-05 09:00:00', $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string[]}>
+     */
+    public static function yearlyByWeekNoByDayProvider(): array
+    {
+        return [
+            'sunday' => [
+                'FREQ=YEARLY;BYWEEKNO=20;BYDAY=SU',
+                ['2026-01-05 09:00:00', '2026-05-17 09:00:00', '2027-05-23 09:00:00'],
+            ],
+            'numeric prefix' => [
+                'FREQ=YEARLY;BYWEEKNO=20;BYDAY=1MO',
+                ['2026-01-05 09:00:00', '2026-05-11 09:00:00', '2027-05-17 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
+     * Every BYDAY entry used to cost a walk through the month, in every
+     * month the iterator looked at. A rule that never matches looks at
+     * every month until UNTIL (or 9999-12-31), so a long list of repeated
+     * entries took over a minute here.
+     */
+    public function testMonthlyLongByDayList(): void
+    {
+        $this->parse(
+            'FREQ=MONTHLY;BYSETPOS=6;BYDAY='.implode(',', array_fill(0, 10000, 'MO')).';UNTIL=20301231T000000Z',
+            '2026-01-05 09:00:00',
+            ['2026-01-05 09:00:00']
+        );
+    }
+
     public function testYearlyByMonthInvalidValue1(): void
     {
         $this->expectException(InvalidDataException::class);
