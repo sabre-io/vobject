@@ -571,8 +571,11 @@ class RRuleIterator implements \Iterator
             if (null !== $this->byWeekNo) { // byWeekNo is an array with values from -53 to -1, or 1 to 53
                 $dayOffsets = [];
                 if ($this->byDay) {
-                    foreach ($this->byDay as $byDay) {
-                        $dayOffsets[] = $this->dayMap[$byDay];
+                    // These are ISO weekdays for setISODate(), where Sunday
+                    // is 7, not 0. A numeric prefix such as 1MO has no
+                    // meaning here and is ignored, as in getDays().
+                    foreach ($this->getDays() as $day) {
+                        $dayOffsets[] = 0 === $day ? 7 : $day;
                     }
                 } else {   // default is Monday
                     $dayOffsets[] = 1;

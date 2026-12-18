@@ -1003,6 +1003,35 @@ class RRuleIteratorTest extends TestCase
     }
 
     /**
+     * BYDAY=SU gave the Sunday before the week, and a numeric prefix such
+     * as 1MO gave a warning and the same wrong Sunday.
+     *
+     * @param string[] $expected
+     */
+    #[DataProvider('yearlyByWeekNoByDayProvider')]
+    public function testYearlyByWeekNoByDayPrefixOrSunday(string $rule, array $expected): void
+    {
+        $this->parse($rule, '2026-01-05 09:00:00', $expected);
+    }
+
+    /**
+     * @return array<string, array{string, string[]}>
+     */
+    public static function yearlyByWeekNoByDayProvider(): array
+    {
+        return [
+            'sunday' => [
+                'FREQ=YEARLY;BYWEEKNO=20;BYDAY=SU',
+                ['2026-01-05 09:00:00', '2026-05-17 09:00:00', '2027-05-23 09:00:00'],
+            ],
+            'numeric prefix' => [
+                'FREQ=YEARLY;BYWEEKNO=20;BYDAY=1MO',
+                ['2026-01-05 09:00:00', '2026-05-11 09:00:00', '2027-05-17 09:00:00'],
+            ],
+        ];
+    }
+
+    /**
      * Every BYDAY entry used to cost a walk through the month, in every
      * month the iterator looked at. A rule that never matches looks at
      * every month until UNTIL (or 9999-12-31), so a long list of repeated
