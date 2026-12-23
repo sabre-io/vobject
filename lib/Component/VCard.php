@@ -265,9 +265,9 @@ class VCard extends VObject\Document
         }
 
         $fn = $this->select('FN');
-        if (1 !== count($fn)) {
+        if (0 === count($fn)) {
             $repaired = false;
-            if (($options & self::REPAIR) && 0 === count($fn)) {
+            if ($options & self::REPAIR) {
                 // We're going to try to see if we can use the contents of the
                 // N property.
                 if (isset($this->N)) {
@@ -297,7 +297,7 @@ class VCard extends VObject\Document
             }
             $warnings[] = [
                 'level' => $repaired ? 1 : 3,
-                'message' => 'The FN property must appear in the VCARD component exactly 1 time',
+                'message' => 'The FN property must appear in the VCARD component at least 1 time',
                 'node' => $this,
             ];
         }
