@@ -293,6 +293,46 @@ class ReaderTest extends TestCase
         self::assertEquals("paramvalue1\nvalue2^nvalue3", $result->parameters['PARAMNAME']->getValue());
     }
 
+    public function testReadVCardAddressLabelNewlines(): void
+    {
+        $card = Reader::read(implode("\r\n", [
+            'BEGIN:VCARD',
+            'VERSION:4.0',
+            'FN:Jane Doe',
+            'ADR;LABEL="Jane Doe\n',
+            ' 123 Main Street\nAny Town":;;123 Main Street;Any Town;;;',
+            'END:VCARD',
+        ]));
+
+        self::assertSame("Jane Doe\n123 Main Street\nAny Town", (string) $card->ADR['LABEL']);
+        self::assertSame('LABEL="Jane Doe^n123 Main Street^nAny Town"', $card->ADR['LABEL']->serialize());
+    }
+
+    public function testReadGroupedAddressLabelNewlines(): void
+    {
+        $card = Reader::read(implode("\r\n", [
+            'BEGIN:VCARD',
+            'VERSION:4.0',
+            'FN:Jane Doe',
+            'item1.adr;label=One\NTwo^nThree;X-NOTE=One\nTwo:;;;;;;',
+            'X-TEST;LABEL=One\nTwo:value',
+            'END:VCARD',
+        ]));
+
+        self::assertSame("One\nTwo\nThree", (string) $card->ADR['LABEL']);
+        self::assertSame('One\nTwo', (string) $card->ADR['X-NOTE']);
+        self::assertSame('One\nTwo', (string) $card->{'X-TEST'}['LABEL']);
+    }
+
+    public function testReadAddressLabelLiteralBackslashes(): void
+    {
+        $card = Reader::read("BEGIN:VCARD\r\nVERSION:4.0\r\nADR;LABEL=One\\\\nTwo:;;;;;;\r\nEND:VCARD");
+        self::assertSame('One\\\\nTwo', (string) $card->ADR['LABEL']);
+
+        $card = Reader::read("BEGIN:VCARD\r\nVERSION:3.0\r\nADR;LABEL=One\\nTwo:;;;;;;\r\nEND:VCARD");
+        self::assertSame('One\nTwo', (string) $card->ADR['LABEL']);
+    }
+
     public function testReadPropertyParameterQuotedColon(): void
     {
         $data = "BEGIN:VCALENDAR\r\nPROPNAME;PARAMNAME=\"param:value\":propValue\r\nEND:VCALENDAR";
