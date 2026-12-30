@@ -27,7 +27,7 @@ jobs:
             code-analysis: 'yes'
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup PHP, with composer and extensions
         uses: shivammathur/setup-php@v2 #https://github.com/shivammathur/setup-php
@@ -36,6 +36,12 @@ jobs:
           extensions: mbstring, dom, fileinfo, mysql, redis, opcache
           coverage: ${{ matrix.coverage }}
           tools: composer
+
+      - name: Install legacy TimeZone Data
+        id: install-tzdata
+        run: |
+          sudo apt-get update
+          sudo apt-get install tzdata-legacy
 
       - name: Get composer cache directory
         id: composer-cache
