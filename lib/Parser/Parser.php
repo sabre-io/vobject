@@ -20,13 +20,13 @@ abstract class Parser
      * accept slashes and underscores in property names, and it will also
      * attempt to fix Microsoft vCard 2.1's broken line folding.
      */
-    const OPTION_FORGIVING = 1;
+    public const OPTION_FORGIVING = 1;
 
     /**
      * If this option is turned on, any lines we cannot parse will be ignored
      * by the reader.
      */
-    const OPTION_IGNORE_INVALID_LINES = 2;
+    public const OPTION_IGNORE_INVALID_LINES = 2;
 
     /**
      * Bitmask of parser options.
@@ -40,8 +40,7 @@ abstract class Parser
      *
      * Optionally, it's possible to parse the input stream here.
      *
-     * @param mixed $input
-     * @param int   $options any parser options (OPTION constants)
+     * @param int $options any parser options (OPTION constants)
      */
     public function __construct($input = null, $options = 0)
     {
@@ -59,8 +58,7 @@ abstract class Parser
      *
      * If either input or options are not supplied, the defaults will be used.
      *
-     * @param mixed $input
-     * @param int   $options
+     * @param int $options
      *
      * @return array
      */
@@ -68,8 +66,6 @@ abstract class Parser
 
     /**
      * Sets the input data.
-     *
-     * @param mixed $input
      */
     abstract public function setInput($input);
 }

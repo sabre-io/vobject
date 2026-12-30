@@ -52,7 +52,7 @@ class CalAddress extends Text
         if (!strpos($input, ':')) {
             return $input;
         }
-        list($schema, $everythingElse) = explode(':', $input, 2);
+        [$schema, $everythingElse] = explode(':', $input, 2);
         $schema = strtolower($schema);
         if ('mailto' === $schema) {
             $everythingElse = strtolower($everythingElse);

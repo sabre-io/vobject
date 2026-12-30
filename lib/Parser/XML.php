@@ -20,8 +20,8 @@ use Sabre\Xml as SabreXml;
  */
 class XML extends Parser
 {
-    const XCAL_NAMESPACE = 'urn:ietf:params:xml:ns:icalendar-2.0';
-    const XCARD_NAMESPACE = 'urn:ietf:params:xml:ns:vcard-4.0';
+    public const XCAL_NAMESPACE = 'urn:ietf:params:xml:ns:icalendar-2.0';
+    public const XCARD_NAMESPACE = 'urn:ietf:params:xml:ns:vcard-4.0';
 
     /**
      * The input data.
@@ -49,8 +49,7 @@ class XML extends Parser
      *
      * Optionally, it's possible to parse the input stream here.
      *
-     * @param mixed $input
-     * @param int   $options any parser options (OPTION constants)
+     * @param int $options any parser options (OPTION constants)
      */
     public function __construct($input = null, $options = 0)
     {
@@ -67,9 +66,9 @@ class XML extends Parser
      * @param resource|string $input
      * @param int             $options
      *
-     * @throws \Exception
-     *
      * @return \Sabre\VObject\Document
+     *
+     * @throws \Exception
      */
     public function parse($input = null, $options = 0)
     {
@@ -147,7 +146,7 @@ class XML extends Parser
     protected function parseProperties(Component $parentComponent, $propertyNamePrefix = '')
     {
         foreach ($this->pointer ?: [] as $xmlProperty) {
-            list($namespace, $tagName) = SabreXml\Service::parseClarkNotation($xmlProperty['name']);
+            [$namespace, $tagName] = SabreXml\Service::parseClarkNotation($xmlProperty['name']);
 
             $propertyName = $tagName;
             $propertyValue = [];
@@ -323,7 +322,6 @@ class XML extends Parser
      * @param string $name
      * @param array  $parameters
      * @param string $type
-     * @param mixed  $value
      */
     protected function createProperty(Component $parentComponent, $name, $parameters, $type, $value)
     {
@@ -370,7 +368,7 @@ class XML extends Parser
      */
     protected static function getTagName($clarkedTagName)
     {
-        list(, $tagName) = SabreXml\Service::parseClarkNotation($clarkedTagName);
+        [, $tagName] = SabreXml\Service::parseClarkNotation($clarkedTagName);
 
         return $tagName;
     }

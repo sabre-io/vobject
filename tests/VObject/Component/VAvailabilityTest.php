@@ -2,8 +2,6 @@
 
 namespace Sabre\VObject\Component;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject;
 use Sabre\VObject\Reader;
@@ -39,11 +37,11 @@ END:VCALENDAR
 VCAL;
 
         $document = Reader::read($vcal);
-        $tz = new DateTimeZone('UTC');
+        $tz = new \DateTimeZone('UTC');
         $this->assertEquals(
             [
-                new DateTimeImmutable('2015-07-17 16:22:00', $tz),
-                new DateTimeImmutable('2015-07-17 17:22:00', $tz),
+                new \DateTimeImmutable('2015-07-17 16:22:00', $tz),
+                new \DateTimeImmutable('2015-07-17 17:22:00', $tz),
             ],
             $document->VAVAILABILITY->getEffectiveStartEnd()
         );
@@ -61,11 +59,11 @@ END:VCALENDAR
 VCAL;
 
         $document = Reader::read($vcal);
-        $tz = new DateTimeZone('UTC');
+        $tz = new \DateTimeZone('UTC');
         $this->assertEquals(
             [
-                new DateTimeImmutable('2015-07-17 16:22:00', $tz),
-                new DateTimeImmutable('2015-07-17 17:22:00', $tz),
+                new \DateTimeImmutable('2015-07-17 16:22:00', $tz),
+                new \DateTimeImmutable('2015-07-17 17:22:00', $tz),
             ],
             $document->VAVAILABILITY->getEffectiveStartEnd()
         );
@@ -101,7 +99,7 @@ VCAL;
 
         $document = Reader::read($vcal);
         $this->assertTrue(
-            $document->VAVAILABILITY->isInTimeRange(new DateTimeImmutable('2015-07-17'), new DateTimeImmutable('2015-07-18'))
+            $document->VAVAILABILITY->isInTimeRange(new \DateTimeImmutable('2015-07-17'), new \DateTimeImmutable('2015-07-18'))
         );
     }
 
@@ -118,7 +116,7 @@ VCAL;
 
         $document = Reader::read($vcal);
         $this->assertFalse(
-            $document->VAVAILABILITY->isInTimeRange(new DateTimeImmutable('2015-07-17'), new DateTimeImmutable('2015-07-18'))
+            $document->VAVAILABILITY->isInTimeRange(new \DateTimeImmutable('2015-07-17'), new \DateTimeImmutable('2015-07-18'))
         );
     }
 
@@ -126,7 +124,7 @@ VCAL;
     {
         // UID and DTSTAMP are present.
         $this->assertIsValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -140,7 +138,7 @@ VCAL
 
         // UID and DTSTAMP are missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -152,7 +150,7 @@ VCAL
 
         // DTSTAMP is missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -165,7 +163,7 @@ VCAL
 
         // UID is missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -243,7 +241,7 @@ VCAL;
     {
         // UID, DTSTAMP and DTSTART are present.
         $this->assertIsValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -262,7 +260,7 @@ VCAL
 
         // UID, DTSTAMP and DTSTART are missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -278,7 +276,7 @@ VCAL
 
         // UID is missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -296,7 +294,7 @@ VCAL
 
         // DTSTAMP is missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -314,7 +312,7 @@ VCAL
 
         // DTSTART is missing.
         $this->assertIsNotValid(Reader::read(
-<<<VCAL
+            <<<VCAL
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//id
@@ -437,8 +435,7 @@ DTSTAMP:20111005T133225Z
 …
 END:VAVAILABILITY
 END:VCALENDAR
-VCAL
-,
+VCAL,
             $properties
         );
     }
@@ -461,8 +458,7 @@ DTSTART:20111005T133225Z
 END:AVAILABLE
 END:VAVAILABILITY
 END:VCALENDAR
-VCAL
-,
+VCAL,
             $properties
         );
     }

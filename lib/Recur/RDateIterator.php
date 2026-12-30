@@ -2,7 +2,6 @@
 
 namespace Sabre\VObject\Recur;
 
-use DateTimeInterface;
 use Iterator;
 use Sabre\VObject\DateTimeParser;
 
@@ -19,14 +18,14 @@ use Sabre\VObject\DateTimeParser;
  * @author Evert Pot (http://evertpot.com/)
  * @license http://sabre.io/license/ Modified BSD License
  */
-class RDateIterator implements Iterator
+class RDateIterator implements \Iterator
 {
     /**
      * Creates the Iterator.
      *
      * @param string|array $rrule
      */
-    public function __construct($rrule, DateTimeInterface $start)
+    public function __construct($rrule, \DateTimeInterface $start)
     {
         $this->startDate = $start;
         $this->parseRDate($rrule);
@@ -116,7 +115,7 @@ class RDateIterator implements Iterator
      * This method allows you to quickly go to the next occurrence after the
      * specified date.
      */
-    public function fastForward(DateTimeInterface $dt)
+    public function fastForward(\DateTimeInterface $dt)
     {
         while ($this->valid() && $this->currentDate < $dt) {
             $this->next();
@@ -128,7 +127,7 @@ class RDateIterator implements Iterator
      *
      * All calculations are based on this initial date.
      *
-     * @var DateTimeInterface
+     * @var \DateTimeInterface
      */
     protected $startDate;
 
@@ -136,7 +135,7 @@ class RDateIterator implements Iterator
      * The date of the current iteration. You can get this by calling
      * ->current().
      *
-     * @var DateTimeInterface
+     * @var \DateTimeInterface
      */
     protected $currentDate;
 
@@ -154,8 +153,6 @@ class RDateIterator implements Iterator
     /**
      * This method receives a string from an RRULE property, and populates this
      * class with all the values.
-     *
-     * @param string|array $rrule
      */
     protected function parseRDate($rdate)
     {

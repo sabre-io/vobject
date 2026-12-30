@@ -260,7 +260,7 @@ class PropertyTest extends TestCase
             0x17, 0x16, 0x15, 0x14, 0x13, 0x12, 0x11, 0x10,
             0x0F, 0x0E, 0x0D, 0x0C, 0x0B, 0x0A, 0x09, 0x08,
             0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01, 0x00,
-          ] as $c) {
+        ] as $c) {
             $s .= sprintf('%02X(%c)', $c, $c);
         }
         $s .= ']end';
@@ -368,7 +368,7 @@ class PropertyTest extends TestCase
         $this->assertEquals('ENCODING=BASE64 is not valid for this document type.', $result[0]['message']);
         $this->assertEquals(3, $result[0]['level']);
 
-        //Validate the reparation of BASE64 formatted vCard v3
+        // Validate the reparation of BASE64 formatted vCard v3
         $result = $property->validate(Property::REPAIR);
 
         $this->assertEquals('ENCODING=BASE64 has been transformed to ENCODING=B.', $result[0]['message']);

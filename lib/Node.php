@@ -19,7 +19,7 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      * If REPAIR is set, the validator will attempt to repair any broken data
      * (if possible).
      */
-    const REPAIR = 1;
+    public const REPAIR = 1;
 
     /**
      * If this option is set, the validator will operate on the vcards on the
@@ -28,7 +28,7 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      * This means for example that the UID is required, whereas it is not for
      * regular vcards.
      */
-    const PROFILE_CARDDAV = 2;
+    public const PROFILE_CARDDAV = 2;
 
     /**
      * If this option is set, the validator will operate on iCalendar objects
@@ -37,7 +37,7 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      * This means for example that calendars can only contain objects with
      * identical component types and UIDs.
      */
-    const PROFILE_CALDAV = 4;
+    public const PROFILE_CALDAV = 4;
 
     /**
      * Reference to the parent object, if this is not the top object.
@@ -51,7 +51,7 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      *
      * @var ElementList
      */
-    protected $iterator = null;
+    protected $iterator;
 
     /**
      * The root document.
@@ -194,8 +194,6 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      * This method just forwards the request to the inner iterator
      *
      * @param int $offset
-     *
-     * @return mixed
      */
     #[\ReturnTypeWillChange]
     public function offsetGet($offset)
@@ -210,8 +208,7 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
      *
      * This method just forwards the request to the inner iterator
      *
-     * @param int   $offset
-     * @param mixed $value
+     * @param int $offset
      *
      * @return void
      */
@@ -222,9 +219,9 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
         $iterator->offsetSet($offset, $value);
 
         // @codeCoverageIgnoreStart
-    //
-    // This method always throws an exception, so we ignore the closing
-    // brace
+        //
+        // This method always throws an exception, so we ignore the closing
+        // brace
     }
 
     // @codeCoverageIgnoreEnd
@@ -245,9 +242,9 @@ abstract class Node implements \IteratorAggregate, \ArrayAccess, \Countable, \Js
         $iterator->offsetUnset($offset);
 
         // @codeCoverageIgnoreStart
-    //
-    // This method always throws an exception, so we ignore the closing
-    // brace
+        //
+        // This method always throws an exception, so we ignore the closing
+        // brace
     }
 
     // @codeCoverageIgnoreEnd

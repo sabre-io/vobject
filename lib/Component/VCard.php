@@ -31,7 +31,7 @@ class VCard extends VObject\Document
      *
      * @var int
      */
-    private $version = null;
+    private $version;
 
     /**
      * This is a list of components, and which classes they should map to.
@@ -88,7 +88,7 @@ class VCard extends VObject\Document
         'ROLE' => VObject\Property\FlatText::class,
         'LOGO' => VObject\Property\Binary::class,
         // 'AGENT'   => 'Sabre\\VObject\\Property\\',      // Todo: is an embedded vCard. Probably rare, so
-                                 // not supported at the moment
+        // not supported at the moment
         'ORG' => VObject\Property\Text::class,
         'NOTE' => VObject\Property\FlatText::class,
         'REV' => VObject\Property\VCard\TimeStamp::class,
@@ -194,7 +194,7 @@ class VCard extends VObject\Document
      *
      * If the VCARD doesn't know its version, 2.1 is assumed.
      */
-    const DEFAULT_VERSION = self::VCARD21;
+    public const DEFAULT_VERSION = self::VCARD21;
 
     /**
      * Validates the node for correctness.
@@ -385,8 +385,6 @@ class VCard extends VObject\Document
      * If neither of those parameters are specified, the first is returned, if
      * a field with that name does not exist, null is returned.
      *
-     * @param string $fieldName
-     *
      * @return VObject\Property|null
      */
     public function preferred($propertyName)
@@ -508,9 +506,7 @@ class VCard extends VObject\Document
         foreach ($this->children() as $property) {
             $group = $property->group;
 
-            if (!isset($propertiesByGroup[$group])) {
-                $propertiesByGroup[$group] = [];
-            }
+            $propertiesByGroup[$group] ??= [];
 
             $propertiesByGroup[$group][] = $property;
         }

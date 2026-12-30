@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 class VCardConverterTest extends TestCase
 {
-    use \Sabre\VObject\PHPUnitAssertions;
+    use PHPUnitAssertions;
 
     public function testConvert30to40()
     {
@@ -411,10 +411,7 @@ OUT;
         );
 
         // Swapping input and output
-        list(
-            $input,
-            $output
-        ) = [
+        [$input, $output] = [
             $output,
             $input,
         ];
@@ -465,10 +462,7 @@ OUT;
         );
 
         // Swapping input and output
-        list(
-            $input,
-            $output
-        ) = [
+        [$input, $output] = [
             $output,
             $input,
         ];

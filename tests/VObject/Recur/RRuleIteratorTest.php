@@ -2,9 +2,6 @@
 
 namespace Sabre\VObject\Recur;
 
-use DateTime;
-use DateTimeImmutable;
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\InvalidDataException;
 
@@ -552,11 +549,11 @@ class RRuleIteratorTest extends TestCase
             'FREQ=MONTHLY;INTERVAL=3;COUNT=5',
             '2011-12-05 00:00:00',
             [
-                 '2011-12-05 00:00:00',
-                 '2012-03-05 00:00:00',
-                 '2012-06-05 00:00:00',
-                 '2012-09-05 00:00:00',
-                 '2012-12-05 00:00:00',
+                '2011-12-05 00:00:00',
+                '2012-03-05 00:00:00',
+                '2012-06-05 00:00:00',
+                '2012-09-05 00:00:00',
+                '2012-12-05 00:00:00',
             ]
         );
     }
@@ -1006,7 +1003,7 @@ class RRuleIteratorTest extends TestCase
         $rule = 'FREQ=YEARLY;COUNT=7;INTERVAL=2;BYYEARDAY=190';
         $tz = 'UTC';
 
-        $dt = new DateTimeImmutable($start, new DateTimeZone($tz));
+        $dt = new \DateTimeImmutable($start, new \DateTimeZone($tz));
         $parser = new RRuleIterator($rule, $dt);
 
         $parser->next();
@@ -1592,10 +1589,10 @@ class RRuleIteratorTest extends TestCase
 
     public function testIteratorFunctions()
     {
-        $parser = new RRuleIterator('FREQ=DAILY', new DateTime('2014-08-02 00:00:13'));
+        $parser = new RRuleIterator('FREQ=DAILY', new \DateTime('2014-08-02 00:00:13'));
         $parser->next();
         $this->assertEquals(
-            new DateTime('2014-08-03 00:00:13'),
+            new \DateTime('2014-08-03 00:00:13'),
             $parser->current()
         );
         $this->assertEquals(
@@ -1606,7 +1603,7 @@ class RRuleIteratorTest extends TestCase
         $parser->rewind();
 
         $this->assertEquals(
-            new DateTime('2014-08-02 00:00:13'),
+            new \DateTime('2014-08-02 00:00:13'),
             $parser->current()
         );
         $this->assertEquals(
@@ -1617,11 +1614,11 @@ class RRuleIteratorTest extends TestCase
 
     public function parse($rule, $start, $expected, $fastForward = null, $tz = 'UTC', $runTillTheEnd = false)
     {
-        $dt = new DateTime($start, new DateTimeZone($tz));
+        $dt = new \DateTime($start, new \DateTimeZone($tz));
         $parser = new RRuleIterator($rule, $dt);
 
         if ($fastForward) {
-            $parser->fastForward(new DateTime($fastForward));
+            $parser->fastForward(new \DateTime($fastForward));
         }
 
         $result = [];

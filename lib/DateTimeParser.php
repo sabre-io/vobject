@@ -4,7 +4,6 @@ namespace Sabre\VObject;
 
 use DateInterval;
 use DateTimeImmutable;
-use DateTimeZone;
 
 /**
  * DateTimeParser.
@@ -26,12 +25,11 @@ class DateTimeParser
      * if the non-UTC format is used. The argument is used as a reference, the
      * returned DateTimeImmutable object will still be in the UTC timezone.
      *
-     * @param string       $dt
-     * @param DateTimeZone $tz
+     * @param string $dt
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
-    public static function parseDateTime($dt, ?DateTimeZone $tz = null)
+    public static function parseDateTime($dt, ?\DateTimeZone $tz = null)
     {
         // Format is YYYYMMDD + "T" + hhmmss
         $result = preg_match('/^([0-9]{4})([0-1][0-9])([0-3][0-9])T([0-2][0-9])([0-5][0-9])([0-5][0-9])([Z]?)$/', $dt, $matches);
@@ -41,11 +39,11 @@ class DateTimeParser
         }
 
         if ('Z' === $matches[7] || is_null($tz)) {
-            $tz = new DateTimeZone('UTC');
+            $tz = new \DateTimeZone('UTC');
         }
 
         try {
-            $date = new DateTimeImmutable($matches[1].'-'.$matches[2].'-'.$matches[3].' '.$matches[4].':'.$matches[5].':'.$matches[6], $tz);
+            $date = new \DateTimeImmutable($matches[1].'-'.$matches[2].'-'.$matches[3].' '.$matches[4].':'.$matches[5].':'.$matches[6], $tz);
         } catch (\Exception $e) {
             throw new InvalidDataException('The supplied iCalendar datetime value is incorrect: '.$dt);
         }
@@ -56,12 +54,11 @@ class DateTimeParser
     /**
      * Parses an iCalendar (rfc5545) formatted date and returns a DateTimeImmutable object.
      *
-     * @param string       $date
-     * @param DateTimeZone $tz
+     * @param string $date
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
-    public static function parseDate($date, ?DateTimeZone $tz = null)
+    public static function parseDate($date, ?\DateTimeZone $tz = null)
     {
         // Format is YYYYMMDD
         $result = preg_match('/^([0-9]{4})([0-1][0-9])([0-3][0-9])$/', $date, $matches);
@@ -70,12 +67,10 @@ class DateTimeParser
             throw new InvalidDataException('The supplied iCalendar date value is incorrect: '.$date);
         }
 
-        if (is_null($tz)) {
-            $tz = new DateTimeZone('UTC');
-        }
+        $tz ??= new \DateTimeZone('UTC');
 
         try {
-            $date = new DateTimeImmutable($matches[1].'-'.$matches[2].'-'.$matches[3], $tz);
+            $date = new \DateTimeImmutable($matches[1].'-'.$matches[2].'-'.$matches[3], $tz);
         } catch (\Exception $e) {
             throw new InvalidDataException('The supplied iCalendar date value is incorrect: '.$date);
         }
@@ -92,7 +87,7 @@ class DateTimeParser
      * @param string $duration
      * @param bool   $asString
      *
-     * @return DateInterval|string
+     * @return \DateInterval|string
      */
     public static function parseDuration($duration, $asString = false)
     {
@@ -153,7 +148,7 @@ class DateTimeParser
                 $duration = 'PT0S';
             }
 
-            $iv = new DateInterval($duration);
+            $iv = new \DateInterval($duration);
 
             if ($invert) {
                 $iv->invert = true;
@@ -190,10 +185,10 @@ class DateTimeParser
     /**
      * Parses either a Date or DateTime, or Duration value.
      *
-     * @param string              $date
-     * @param DateTimeZone|string $referenceTz
+     * @param string               $date
+     * @param \DateTimeZone|string $referenceTz
      *
-     * @return DateTimeImmutable|DateInterval
+     * @return \DateTimeImmutable|\DateInterval
      */
     public static function parse($date, $referenceTz = null)
     {
@@ -201,9 +196,9 @@ class DateTimeParser
             return self::parseDuration($date);
         } elseif (8 === strlen($date)) {
             return self::parseDate($date, $referenceTz);
-        } else {
-            return self::parseDateTime($date, $referenceTz);
         }
+
+        return self::parseDateTime($date, $referenceTz);
     }
 
     /**

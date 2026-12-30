@@ -3,7 +3,6 @@
 namespace Sabre\VObject;
 
 use DateTimeZone;
-use InvalidArgumentException;
 use Sabre\VObject\TimezoneGuesser\FindFromOffset;
 use Sabre\VObject\TimezoneGuesser\FindFromTimezoneIdentifier;
 use Sabre\VObject\TimezoneGuesser\FindFromTimezoneMap;
@@ -25,7 +24,7 @@ use Sabre\VObject\TimezoneGuesser\TimezoneGuesser;
 class TimeZoneUtil
 {
     /** @var self */
-    private static $instance = null;
+    private static $instance;
 
     /** @var TimezoneGuesser[] */
     private $timezoneGuessers = [];
@@ -75,11 +74,11 @@ class TimeZoneUtil
      * Alternatively, if $failIfUncertain is set to true, it will throw an
      * exception if we cannot accurately determine the timezone.
      */
-    private function findTimeZone(string $tzid, ?Component $vcalendar = null, bool $failIfUncertain = false): DateTimeZone
+    private function findTimeZone(string $tzid, ?Component $vcalendar = null, bool $failIfUncertain = false): \DateTimeZone
     {
         foreach ($this->timezoneFinders as $timezoneFinder) {
             $timezone = $timezoneFinder->find($tzid, $failIfUncertain);
-            if (!$timezone instanceof DateTimeZone) {
+            if (!$timezone instanceof \DateTimeZone) {
                 continue;
             }
 
@@ -92,7 +91,7 @@ class TimeZoneUtil
                 if ((string) $vtimezone->TZID === $tzid) {
                     foreach ($this->timezoneGuessers as $timezoneGuesser) {
                         $timezone = $timezoneGuesser->guess($vtimezone, $failIfUncertain);
-                        if (!$timezone instanceof DateTimeZone) {
+                        if (!$timezone instanceof \DateTimeZone) {
                             continue;
                         }
 
@@ -103,11 +102,11 @@ class TimeZoneUtil
         }
 
         if ($failIfUncertain) {
-            throw new InvalidArgumentException('We were unable to determine the correct PHP timezone for tzid: '.$tzid);
+            throw new \InvalidArgumentException('We were unable to determine the correct PHP timezone for tzid: '.$tzid);
         }
 
         // If we got all the way here, we default to whatever has been set as the PHP default timezone.
-        return new DateTimeZone(date_default_timezone_get());
+        return new \DateTimeZone(date_default_timezone_get());
     }
 
     public static function addTimezoneGuesser(string $key, TimezoneGuesser $guesser): void
@@ -124,7 +123,7 @@ class TimeZoneUtil
      * @param string $tzid
      * @param false  $failIfUncertain
      *
-     * @return DateTimeZone
+     * @return \DateTimeZone
      */
     public static function getTimeZone($tzid, ?Component $vcalendar = null, $failIfUncertain = false)
     {
@@ -142,7 +141,7 @@ class TimeZoneUtil
      *
      * @deprecated
      */
-    public static $map = null;
+    public static $map;
 
     /**
      * List of microsoft exchange timezone ids.
@@ -209,11 +208,11 @@ class TimeZoneUtil
         29 => 'Atlantic/Azores',
         53 => 'Atlantic/Cape_Verde',
         30 => 'America/Noronha',
-         8 => 'America/Sao_Paulo', // Best guess
+        8 => 'America/Sao_Paulo', // Best guess
         32 => 'America/Argentina/Buenos_Aires',
         60 => 'America/Godthab',
         28 => 'America/St_Johns',
-         9 => 'America/Halifax',
+        9 => 'America/Halifax',
         33 => 'America/Caracas',
         65 => 'America/Santiago',
         35 => 'America/Bogota',

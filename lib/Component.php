@@ -113,7 +113,7 @@ class Component extends Node
         } elseif (is_string($arguments[0])) {
             $newNode = call_user_func_array([$this->root, 'create'], $arguments);
         } else {
-            throw new \InvalidArgumentException('The first argument must either be a \\Sabre\\VObject\\Node or a string');
+            throw new \InvalidArgumentException('The first argument must either be a \\'.Node::class.' or a string');
         }
 
         $name = $newNode->name;
@@ -221,27 +221,27 @@ class Component extends Node
         $group = null;
         $name = strtoupper($name);
         if (false !== strpos($name, '.')) {
-            list($group, $name) = explode('.', $name, 2);
+            [$group, $name] = explode('.', $name, 2);
         }
         if ('' === $name) {
             $name = null;
         }
 
         if (!is_null($name)) {
-            $result = isset($this->children[$name]) ? $this->children[$name] : [];
+            $result = $this->children[$name] ?? [];
 
             if (is_null($group)) {
                 return $result;
-            } else {
-                // If we have a group filter as well, we need to narrow it down
-                // more.
-                return array_filter(
-                    $result,
-                    function ($child) use ($group) {
-                        return $child instanceof Property && (null !== $child->group ? strtoupper($child->group) : '') === $group;
-                    }
-                );
             }
+
+            // If we have a group filter as well, we need to narrow it down
+            // more.
+            return array_filter(
+                $result,
+                function ($child) use ($group) {
+                    return $child instanceof Property && (null !== $child->group ? strtoupper($child->group) : '') === $group;
+                }
+            );
         }
 
         // If we got to this point, it means there was no 'name' specified for
@@ -290,26 +290,23 @@ class Component extends Node
                     $score = 300000000;
 
                     return $score + $key;
-                } else {
-                    $score = 400000000;
+                }
+                $score = 400000000;
+
+                return $score + $key;
+            }
+            // Properties get encoded first
+            // VCARD version 4.0 wants the VERSION property to appear first
+            if ($array[$key] instanceof Property) {
+                if ('VERSION' === $array[$key]->name) {
+                    $score = 100000000;
 
                     return $score + $key;
                 }
-            } else {
-                // Properties get encoded first
-                // VCARD version 4.0 wants the VERSION property to appear first
-                if ($array[$key] instanceof Property) {
-                    if ('VERSION' === $array[$key]->name) {
-                        $score = 100000000;
+                // All other properties
+                $score = 200000000;
 
-                        return $score + $key;
-                    } else {
-                        // All other properties
-                        $score = 200000000;
-
-                        return $score + $key;
-                    }
-                }
+                return $score + $key;
             }
         };
 
@@ -443,13 +440,12 @@ class Component extends Node
         $matches = $this->select($name);
         if (0 === count($matches)) {
             return;
-        } else {
-            $firstMatch = current($matches);
-            /* @var $firstMatch Property */
-            $firstMatch->setIterator(new ElementList(array_values($matches)));
-
-            return $firstMatch;
         }
+        $firstMatch = current($matches);
+        /* @var $firstMatch Property */
+        $firstMatch->setIterator(new ElementList(array_values($matches)));
+
+        return $firstMatch;
     }
 
     /**
@@ -476,7 +472,6 @@ class Component extends Node
      * a new item with the same name, always use the add() method.
      *
      * @param string $name
-     * @param mixed  $value
      */
     public function __set($name, $value)
     {

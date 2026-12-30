@@ -3,7 +3,6 @@
 namespace Sabre\VObject\Recur;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use Iterator;
 use Sabre\VObject\DateTimeParser;
 use Sabre\VObject\InvalidDataException;
@@ -22,21 +21,21 @@ use Sabre\VObject\Property;
  * @author Evert Pot (http://evertpot.com/)
  * @license http://sabre.io/license/ Modified BSD License
  */
-class RRuleIterator implements Iterator
+class RRuleIterator implements \Iterator
 {
     /**
      * Constant denoting the upper limit on how long into the future
      * we want to iterate. The value is a unix timestamp and currently
      * corresponds to the datetime 9999-12-31 11:59:59 UTC.
      */
-    const dateUpperLimit = 253402300799;
+    public const dateUpperLimit = 253402300799;
 
     /**
      * Creates the Iterator.
      *
      * @param string|array $rrule
      */
-    public function __construct($rrule, DateTimeInterface $start)
+    public function __construct($rrule, \DateTimeInterface $start)
     {
         $this->startDate = $start;
         $this->parseRRule($rrule);
@@ -148,7 +147,7 @@ class RRuleIterator implements Iterator
      * This method allows you to quickly go to the next occurrence after the
      * specified date.
      */
-    public function fastForward(DateTimeInterface $dt)
+    public function fastForward(\DateTimeInterface $dt)
     {
         while ($this->valid() && $this->currentDate < $dt) {
             $this->next();
@@ -160,7 +159,7 @@ class RRuleIterator implements Iterator
      *
      * All calculations are based on this initial date.
      *
-     * @var DateTimeInterface
+     * @var \DateTimeInterface
      */
     protected $startDate;
 
@@ -168,7 +167,7 @@ class RRuleIterator implements Iterator
      * The date of the current iteration. You can get this by calling
      * ->current().
      *
-     * @var DateTimeInterface
+     * @var \DateTimeInterface
      */
     protected $currentDate;
 
@@ -208,7 +207,7 @@ class RRuleIterator implements Iterator
     /**
      * The last instance of this recurrence, inclusively.
      *
-     * @var DateTimeInterface|null
+     * @var \DateTimeInterface|null
      */
     protected $until;
 
@@ -354,7 +353,7 @@ class RRuleIterator implements Iterator
     /**
      * Does the processing for adjusting the time of multi-hourly events when summer time starts.
      */
-    protected function adjustForTimeJumpsOfHourlyEvent(DateTimeInterface $previousEventDateTime): void
+    protected function adjustForTimeJumpsOfHourlyEvent(\DateTimeInterface $previousEventDateTime): void
     {
         if (0 === $this->hourJump) {
             // Remember if the clock time jumped forward on the next occurrence.
@@ -441,9 +440,9 @@ class RRuleIterator implements Iterator
                 return;
             }
         } while (
-            ($this->byDay && !in_array($currentDay, $recurrenceDays)) ||
-            ($this->byHour && !in_array($currentHour, $recurrenceHours)) ||
-            ($this->byMonth && !in_array($currentMonth, $recurrenceMonths))
+            ($this->byDay && !in_array($currentDay, $recurrenceDays))
+            || ($this->byHour && !in_array($currentHour, $recurrenceHours))
+            || ($this->byMonth && !in_array($currentMonth, $recurrenceMonths))
         );
     }
 
@@ -543,7 +542,7 @@ class RRuleIterator implements Iterator
             // This line does not currently work in hhvm. Temporary workaround
             // follows:
             // $this->currentDate->modify('first day of this month');
-            $this->currentDate = new DateTimeImmutable($this->currentDate->format('Y-m-1 H:i:s'), $this->currentDate->getTimezone());
+            $this->currentDate = new \DateTimeImmutable($this->currentDate->format('Y-m-1 H:i:s'), $this->currentDate->getTimezone());
             // end of workaround
             $this->currentDate = $this->currentDate->modify('+ '.$this->interval.' months');
 
@@ -759,24 +758,21 @@ class RRuleIterator implements Iterator
             )->modify($this->startTime());
 
             return;
-        } else {
-            // These are the 'byMonth' rules, if there are no byDay or
-            // byMonthDay sub-rules.
-            do {
-                ++$currentMonth;
-                if ($currentMonth > 12) {
-                    $currentYear += $this->interval;
-                    $currentMonth = 1;
-                }
-            } while (!in_array($currentMonth, $this->byMonth));
-            $this->currentDate = $this->currentDate->setDate(
-                (int) $currentYear,
-                (int) $currentMonth,
-                (int) $currentDayOfMonth
-            )->modify($this->startTime());
-
-            return;
         }
+        // These are the 'byMonth' rules, if there are no byDay or
+        // byMonthDay sub-rules.
+        do {
+            ++$currentMonth;
+            if ($currentMonth > 12) {
+                $currentYear += $this->interval;
+                $currentMonth = 1;
+            }
+        } while (!in_array($currentMonth, $this->byMonth));
+        $this->currentDate = $this->currentDate->setDate(
+            (int) $currentYear,
+            (int) $currentMonth,
+            (int) $currentDayOfMonth
+        )->modify($this->startTime());
     }
 
     /* }}} */
@@ -830,7 +826,7 @@ class RRuleIterator implements Iterator
                         throw new InvalidDataException(strtoupper($key).' in RRULE must be a positive integer!');
                     }
                     $key = strtolower($key);
-                    $this->$key = $val;
+                    $this->{$key} = $val;
                     break;
 
                 case 'BYSECOND':
@@ -982,8 +978,8 @@ class RRuleIterator implements Iterator
         if ($this->byMonthDay) {
             foreach ($this->byMonthDay as $monthDay) {
                 // Removing values that are out of range for this month
-                if ($monthDay > $startDate->format('t') ||
-                    $monthDay < 0 - $startDate->format('t')) {
+                if ($monthDay > $startDate->format('t')
+                    || $monthDay < 0 - $startDate->format('t')) {
                     continue;
                 }
                 if ($monthDay > 0) {

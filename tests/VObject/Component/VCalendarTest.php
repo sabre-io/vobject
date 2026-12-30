@@ -2,7 +2,6 @@
 
 namespace Sabre\VObject\Component;
 
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject;
 use Sabre\VObject\InvalidDataException;
@@ -18,7 +17,7 @@ class VCalendarTest extends TestCase
     {
         $vcal = VObject\Reader::read($input);
 
-        $timeZone = new DateTimeZone($timeZone);
+        $timeZone = new \DateTimeZone($timeZone);
 
         $vcal = $vcal->expand(
             new \DateTime($start),
@@ -654,7 +653,7 @@ ICS;
             $input,
             0,
             3,
-           'An iCalendar object must have at least 1 component.'
+            'An iCalendar object must have at least 1 component.'
         );
     }
 
@@ -674,7 +673,7 @@ ICS;
             $input,
             VCalendar::PROFILE_CALDAV,
             3,
-           'A calendar object on a CalDAV server must have at least 1 component (VTODO, VEVENT, VJOURNAL).'
+            'A calendar object on a CalDAV server must have at least 1 component (VTODO, VEVENT, VJOURNAL).'
         );
     }
 
@@ -701,7 +700,7 @@ ICS;
             $input,
             VCalendar::PROFILE_CALDAV,
             3,
-           'A calendar object on a CalDAV server may only have components with the same UID.'
+            'A calendar object on a CalDAV server may only have components with the same UID.'
         );
     }
 
@@ -729,7 +728,7 @@ ICS;
             $input,
             VCalendar::PROFILE_CALDAV,
             3,
-           'A calendar object on a CalDAV server may only have 1 type of component (VEVENT, VTODO or VJOURNAL).'
+            'A calendar object on a CalDAV server may only have 1 type of component (VEVENT, VTODO or VJOURNAL).'
         );
     }
 
@@ -753,7 +752,7 @@ ICS;
             $input,
             VCalendar::PROFILE_CALDAV,
             3,
-           'A calendar object on a CalDAV server MUST NOT have a METHOD property.'
+            'A calendar object on a CalDAV server MUST NOT have a METHOD property.'
         );
     }
 
