@@ -186,7 +186,7 @@ class Cli
         try {
             while ($input = $this->readInput()) {
                 // @phpstan-ignore method.dynamicName
-                $returnCode = $this->$command($input);
+                $returnCode = $this->{$command}($input);
                 if (0 !== $returnCode) {
                     $realCode = $returnCode;
                 }

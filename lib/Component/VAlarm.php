@@ -49,8 +49,8 @@ class VAlarm extends VObject\Component
                     throw new InvalidDataException('time-range filters on VALARM components are only supported when they are a child of VTODO or VEVENT');
                 }
 
-                if (isset($parentComponent->$endProp)) {
-                    $effectiveTrigger = $parentComponent->$endProp->getDateTime();
+                if (isset($parentComponent->{$endProp})) {
+                    $effectiveTrigger = $parentComponent->{$endProp}->getDateTime();
                 } elseif (isset($parentComponent->DURATION)) {
                     $effectiveTrigger = $parentComponent->DTSTART->getDateTime();
                     $duration = VObject\DateTimeParser::parseDuration($parentComponent->DURATION);

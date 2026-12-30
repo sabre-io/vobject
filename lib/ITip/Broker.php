@@ -955,7 +955,7 @@ class Broker
 
             foreach ($this->significantChangeProperties as $prop) {
                 // @phpstan-ignore property.dynamicName
-                if (isset($vevent->$prop)) {
+                if (isset($vevent->{$prop})) {
                     $propertyValues = $vevent->select($prop);
 
                     $eventSignificantChangeHash .= $prop.':';
