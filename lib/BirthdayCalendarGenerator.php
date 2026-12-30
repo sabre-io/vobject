@@ -59,14 +59,14 @@ class BirthdayCalendarGenerator
             if (is_string($object)) {
                 $vObj = Reader::read($object);
                 if (!$vObj instanceof Component\VCard) {
-                    throw new \InvalidArgumentException('String could not be parsed as \\Sabre\\VObject\\Component\\VCard by setObjects');
+                    throw new \InvalidArgumentException('String could not be parsed as \\'.Component\VCard::class.' by setObjects');
                 }
 
                 $this->objects[] = $vObj;
             } elseif ($object instanceof Component\VCard) {
                 $this->objects[] = $object;
             } else {
-                throw new \InvalidArgumentException('You can only pass strings or \\Sabre\\VObject\\Component\\VCard arguments to setObjects');
+                throw new \InvalidArgumentException('You can only pass strings or \\'.Component\VCard::class.' arguments to setObjects');
             }
         }
     }

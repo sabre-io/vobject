@@ -41,7 +41,7 @@ abstract class BrokerTester extends TestCase
                     );
                 } else {
                     // @phpstan-ignore property.dynamicName
-                    self::assertEquals($val, $message->$key);
+                    self::assertEquals($val, $message->{$key});
                 }
             }
         }

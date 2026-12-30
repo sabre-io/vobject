@@ -124,7 +124,7 @@ class FreeBusyGenerator
             } elseif ($object instanceof Component) {
                 $this->objects[] = $object;
             } else {
-                throw new \InvalidArgumentException('You can only pass strings or \\Sabre\\VObject\\Component arguments to setObjects');
+                throw new \InvalidArgumentException('You can only pass strings or \\'.Component::class.' arguments to setObjects');
             }
         }
     }
