@@ -32,15 +32,16 @@
     "homepage" : "http://sabre.io/vobject/",
     "license" : "BSD-3-Clause",
     "require" : {
-        "php"          : "^7.1 || ^8.0",
+        "php"          : "^7.4 || ^8.0",
         "ext-mbstring" : "*",
-        "sabre/xml"    : "^2.1 || ^3.0 || ^4.0"
+        "sabre/xml"    : "^3.0 || ^4.0"
     },
     "require-dev" : {
-        "friendsofphp/php-cs-fixer": "~2.17.1",
-        "phpunit/phpunit" : "^7.5 || ^8.5 || ^9.6",
-        "phpunit/php-invoker" : "^2.0 || ^3.1",
-        "phpstan/phpstan": "^0.12 || ^1.12 || ^2.0"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit" : "^9.6",
+        "phpunit/php-invoker" : "^3.1",
+        "phpstan/phpstan": "^2.4",
+        "rector/rector": "^2.9"
     },
     "suggest" : {
         "hoa/bench"       : "If you would like to run the benchmark scripts"
@@ -94,6 +95,12 @@
         ],
         "cs-fixer": [
             "php-cs-fixer fix"
+        ],
+        "rector-check": [
+            "rector process --dry-run"
+        ],
+        "rector-fix": [
+            "rector process"
         ],
         "phpunit": [
             "phpunit --configuration tests/phpunit.xml"

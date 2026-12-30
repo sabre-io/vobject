@@ -2,9 +2,6 @@
 
 namespace Sabre\VObject;
 
-use ArrayIterator;
-use LogicException;
-
 /**
  * VObject ElementList.
  *
@@ -15,22 +12,21 @@ use LogicException;
  * @author Evert Pot (http://evertpot.com/)
  * @license http://sabre.io/license/ Modified BSD License
  */
-class ElementList extends ArrayIterator
+class ElementList extends \ArrayIterator
 {
     /* {{{ ArrayAccess Interface */
 
     /**
      * Sets an item through ArrayAccess.
      *
-     * @param int   $offset
-     * @param mixed $value
+     * @param int $offset
      *
      * @return void
      */
     #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
-        throw new LogicException('You can not add new objects to an ElementList');
+        throw new \LogicException('You can not add new objects to an ElementList');
     }
 
     /**
@@ -45,7 +41,7 @@ class ElementList extends ArrayIterator
     #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
-        throw new LogicException('You can not remove objects from an ElementList');
+        throw new \LogicException('You can not remove objects from an ElementList');
     }
 
     /* }}} */

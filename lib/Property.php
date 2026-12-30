@@ -43,8 +43,6 @@ abstract class Property extends Node
 
     /**
      * Current value.
-     *
-     * @var mixed
      */
     protected $value;
 
@@ -135,12 +133,12 @@ abstract class Property extends Node
                 return;
             } elseif (1 === count($this->value)) {
                 return $this->value[0];
-            } else {
-                return $this->getRawMimeDirValue();
             }
-        } else {
-            return $this->value;
+
+            return $this->getRawMimeDirValue();
         }
+
+        return $this->value;
     }
 
     /**
@@ -165,9 +163,9 @@ abstract class Property extends Node
             return [];
         } elseif (is_array($this->value)) {
             return $this->value;
-        } else {
-            return [$this->value];
         }
+
+        return [$this->value];
     }
 
     /**
@@ -406,8 +404,6 @@ abstract class Property extends Node
     /**
      * Checks if an array element exists.
      *
-     * @param mixed $name
-     *
      * @return bool
      */
     #[\ReturnTypeWillChange]
@@ -456,7 +452,6 @@ abstract class Property extends Node
      * Creates a new parameter.
      *
      * @param string $name
-     * @param mixed  $value
      *
      * @return void
      */
@@ -465,6 +460,7 @@ abstract class Property extends Node
     {
         if (is_int($name)) {
             parent::offsetSet($name, $value);
+
             // @codeCoverageIgnoreStart
             // This will never be reached, because an exception is always
             // thrown.
@@ -488,6 +484,7 @@ abstract class Property extends Node
     {
         if (is_int($name)) {
             parent::offsetUnset($name);
+
             // @codeCoverageIgnoreStart
             // This will never be reached, because an exception is always
             // thrown.
@@ -597,7 +594,7 @@ abstract class Property extends Node
                         break;
                     case Document::VCARD30:
                         $allowedEncoding = ['B'];
-                        //Repair vCard30 that use BASE64 encoding
+                        // Repair vCard30 that use BASE64 encoding
                         if ($options & self::REPAIR) {
                             if ('BASE64' === strtoupper($encoding)) {
                                 $encoding = 'B';

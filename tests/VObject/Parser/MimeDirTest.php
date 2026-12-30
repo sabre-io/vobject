@@ -188,6 +188,7 @@ EOF;
 
     /**
      * @covers \Sabre\VObject\Parser\MimeDir::readProperty
+     *
      * @dataProvider provideBrokenVCalendar
      *
      * @param string $vcalendar
@@ -203,6 +204,7 @@ EOF;
 
     /**
      * @covers \Sabre\VObject\Parser\MimeDir::readProperty
+     *
      * @dataProvider provideBrokenVCalendar
      *
      * @param string $vcalendar
@@ -260,7 +262,7 @@ OAKLAND, CA 94611:
 SEQUENCE:0
 END:VEVENT
 END:VCALENDAR
-EOF
+EOF,
         ]];
     }
 

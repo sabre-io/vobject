@@ -454,7 +454,7 @@ class ComponentTest extends TestCase
      */
     public function testValidateRules($componentList, $errorCount)
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'Hi', [], $defaults = false);
         foreach ($componentList as $v) {
@@ -466,7 +466,7 @@ class ComponentTest extends TestCase
 
     public function testValidateRepair()
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'Hi', [], $defaults = false);
         $component->validate(Component::REPAIR);
@@ -475,7 +475,7 @@ class ComponentTest extends TestCase
 
     public function testValidateRepairShouldNotDeduplicatePropertiesWhenValuesDiffer()
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'WithDuplicateGIR', []);
         $component->add('BAZ', 'BAZ');
@@ -491,7 +491,7 @@ class ComponentTest extends TestCase
 
     public function testValidateRepairShouldNotDeduplicatePropertiesWhenParametersDiffer()
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'WithDuplicateGIR', []);
         $component->add('BAZ', 'BAZ');
@@ -507,7 +507,7 @@ class ComponentTest extends TestCase
 
     public function testValidateRepairShouldDeduplicatePropertiesWhenValuesAndParametersAreEqual()
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'WithDuplicateGIR', []);
         $component->add('BAZ', 'BAZ');
@@ -523,7 +523,7 @@ class ComponentTest extends TestCase
 
     public function testValidateRepairShouldDeduplicatePropertiesWhenValuesAreEqual()
     {
-        $vcard = new Component\VCard();
+        $vcard = new VCard();
 
         $component = new FakeComponent($vcard, 'WithDuplicateGIR', []);
         $component->add('BAZ', 'BAZ');

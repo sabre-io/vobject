@@ -8,7 +8,7 @@ class StringUtilTest extends TestCase
 {
     public function testNonUTF8()
     {
-        $string = StringUtil::isUTF8(chr(0xbf));
+        $string = StringUtil::isUTF8(chr(0xBF));
 
         $this->assertEquals(false, $string);
     }

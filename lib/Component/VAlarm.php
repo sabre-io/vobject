@@ -2,8 +2,6 @@
 
 namespace Sabre\VObject\Component;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use Sabre\VObject;
 use Sabre\VObject\InvalidDataException;
 
@@ -23,7 +21,7 @@ class VAlarm extends VObject\Component
      *
      * This ignores repeated alarm, only the first trigger is returned.
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
     public function getEffectiveTriggerTime()
     {
@@ -40,7 +38,7 @@ class VAlarm extends VObject\Component
                     $propName = 'DTSTART';
                 }
 
-                $effectiveTrigger = $parentComponent->$propName->getDateTime();
+                $effectiveTrigger = $parentComponent->{$propName}->getDateTime();
                 $effectiveTrigger = $effectiveTrigger->add($triggerDuration);
             } else {
                 if ('VTODO' === $parentComponent->name) {
@@ -51,8 +49,8 @@ class VAlarm extends VObject\Component
                     throw new InvalidDataException('time-range filters on VALARM components are only supported when they are a child of VTODO or VEVENT');
                 }
 
-                if (isset($parentComponent->$endProp)) {
-                    $effectiveTrigger = $parentComponent->$endProp->getDateTime();
+                if (isset($parentComponent->{$endProp})) {
+                    $effectiveTrigger = $parentComponent->{$endProp}->getDateTime();
                     $effectiveTrigger = $effectiveTrigger->add($triggerDuration);
                 } elseif (isset($parentComponent->DURATION)) {
                     $effectiveTrigger = $parentComponent->DTSTART->getDateTime();
@@ -83,7 +81,7 @@ class VAlarm extends VObject\Component
      *
      * @return bool
      */
-    public function isInTimeRange(DateTimeInterface $start, DateTimeInterface $end)
+    public function isInTimeRange(\DateTimeInterface $start, \DateTimeInterface $end)
     {
         $effectiveTrigger = $this->getEffectiveTriggerTime();
 
@@ -103,9 +101,9 @@ class VAlarm extends VObject\Component
             }
 
             return false;
-        } else {
-            return $start <= $effectiveTrigger && $end > $effectiveTrigger;
         }
+
+        return $start <= $effectiveTrigger && $end > $effectiveTrigger;
     }
 
     /**

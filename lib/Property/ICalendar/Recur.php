@@ -35,7 +35,7 @@ class Recur extends Property
     public function setValue($value)
     {
         // If we're getting the data from json, we'll be receiving an object
-        if ($value instanceof \StdClass) {
+        if ($value instanceof \stdClass) {
             $value = (array) $value;
         }
 
@@ -206,7 +206,7 @@ class Recur extends Property
                 throw new InvalidDataException('The supplied iCalendar RRULE part is incorrect: '.$part);
             }
 
-            list($partName, $partValue) = $parts;
+            [$partName, $partValue] = $parts;
 
             // The value itself had multiple values..
             if (false !== strpos($partValue, ',')) {

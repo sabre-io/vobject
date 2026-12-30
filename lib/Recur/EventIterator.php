@@ -2,10 +2,6 @@
 
 namespace Sabre\VObject\Recur;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
-use InvalidArgumentException;
 use Sabre\VObject\Component;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\Settings;
@@ -63,7 +59,7 @@ class EventIterator implements \Iterator
     /**
      * Reference timeZone for floating dates and times.
      *
-     * @var DateTimeZone
+     * @var \DateTimeZone
      */
     protected $timeZone;
 
@@ -90,14 +86,12 @@ class EventIterator implements \Iterator
      *
      * @param Component|array $input
      * @param string|null     $uid
-     * @param DateTimeZone    $timeZone reference timezone for floating dates and
+     * @param \DateTimeZone   $timeZone reference timezone for floating dates and
      *                                  times
      */
-    public function __construct($input, $uid = null, ?DateTimeZone $timeZone = null)
+    public function __construct($input, $uid = null, ?\DateTimeZone $timeZone = null)
     {
-        if (is_null($timeZone)) {
-            $timeZone = new DateTimeZone('UTC');
-        }
+        $timeZone ??= new \DateTimeZone('UTC');
         $this->timeZone = $timeZone;
 
         if (is_array($input)) {
@@ -109,10 +103,10 @@ class EventIterator implements \Iterator
             // Calendar + UID mode.
             $uid = (string) $uid;
             if (!$uid) {
-                throw new InvalidArgumentException('The UID argument is required when a VCALENDAR is passed to this constructor');
+                throw new \InvalidArgumentException('The UID argument is required when a VCALENDAR is passed to this constructor');
             }
             if (!isset($input->VEVENT)) {
-                throw new InvalidArgumentException('No events found in this calendar');
+                throw new \InvalidArgumentException('No events found in this calendar');
             }
             $events = $input->getByUID($uid);
         }
@@ -136,7 +130,7 @@ class EventIterator implements \Iterator
             // event and use that instead. This may not always give the
             // desired result.
             if (!count($this->overriddenEvents)) {
-                throw new InvalidArgumentException('This VCALENDAR did not have an event with UID: '.$uid);
+                throw new \InvalidArgumentException('This VCALENDAR did not have an event with UID: '.$uid);
             }
             $this->masterEvent = array_shift($this->overriddenEvents);
         }
@@ -200,7 +194,7 @@ class EventIterator implements \Iterator
     /**
      * Returns the date for the current position of the iterator.
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
     #[\ReturnTypeWillChange]
     public function current()
@@ -214,7 +208,7 @@ class EventIterator implements \Iterator
      * This method returns the start date for the current iteration of the
      * event.
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
     public function getDtStart()
     {
@@ -227,7 +221,7 @@ class EventIterator implements \Iterator
      * This method returns the end date for the current iteration of the
      * event.
      *
-     * @return DateTimeImmutable
+     * @return \DateTimeImmutable
      */
     public function getDtEnd()
     {
@@ -236,11 +230,10 @@ class EventIterator implements \Iterator
         }
         if ($this->currentOverriddenEvent && $this->currentOverriddenEvent->DTEND) {
             return $this->currentOverriddenEvent->DTEND->getDateTime($this->timeZone);
-        } else {
-            $end = clone $this->currentDate;
-
-            return $end->modify('+'.$this->eventDuration.' seconds');
         }
+        $end = clone $this->currentDate;
+
+        return $end->modify('+'.$this->eventDuration.' seconds');
     }
 
     /**
@@ -398,7 +391,7 @@ class EventIterator implements \Iterator
     /**
      * Quickly jump to a date in the future.
      */
-    public function fastForward(DateTimeInterface $dateTime)
+    public function fastForward(\DateTimeInterface $dateTime)
     {
         while ($this->valid() && $this->getDtEnd() <= $dateTime) {
             $this->next();
@@ -432,7 +425,7 @@ class EventIterator implements \Iterator
     /**
      * A reference to the main (master) event.
      *
-     * @var VEVENT
+     * @var VEvent
      */
     protected $masterEvent;
 
@@ -471,14 +464,14 @@ class EventIterator implements \Iterator
     /**
      * The very start of the iteration process.
      *
-     * @var DateTimeImmutable
+     * @var \DateTimeImmutable
      */
     protected $startDate;
 
     /**
      * Where we are currently in the iteration process.
      *
-     * @var DateTimeImmutable
+     * @var \DateTimeImmutable
      */
     protected $currentDate;
 
@@ -488,14 +481,14 @@ class EventIterator implements \Iterator
      * Sometimes we need to temporary store the next date, because an
      * overridden event came before.
      *
-     * @var DateTimeImmutable
+     * @var \DateTimeImmutable
      */
     protected $nextDate;
 
     /**
      * The event that overwrites the current iteration.
      *
-     * @var VEVENT
+     * @var VEvent
      */
     protected $currentOverriddenEvent;
 }

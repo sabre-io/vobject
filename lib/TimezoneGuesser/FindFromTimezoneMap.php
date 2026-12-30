@@ -21,12 +21,12 @@ class FindFromTimezoneMap implements TimezoneFinder
     /**
      * @throws void
      */
-    public function find(string $tzid, bool $failIfUncertain = false): ?DateTimeZone
+    public function find(string $tzid, bool $failIfUncertain = false): ?\DateTimeZone
     {
         // Next, we check if the tzid is somewhere in our tzid map.
         if ($this->hasTzInMap($tzid)) {
             try {
-                return new DateTimeZone($this->getTzFromMap($tzid));
+                return new \DateTimeZone($this->getTzFromMap($tzid));
             } catch (\Exception $e) {
                 return null;
             }
@@ -42,7 +42,7 @@ class FindFromTimezoneMap implements TimezoneFinder
             $tzidAlternate = $matches[3];
             if ($this->hasTzInMap($tzidAlternate)) {
                 try {
-                    return new DateTimeZone($this->getTzFromMap($tzidAlternate));
+                    return new \DateTimeZone($this->getTzFromMap($tzidAlternate));
                 } catch (\Exception $e) {
                     return null;
                 }

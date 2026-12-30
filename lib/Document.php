@@ -21,32 +21,32 @@ abstract class Document extends Component
     /**
      * Unknown document type.
      */
-    const UNKNOWN = 1;
+    public const UNKNOWN = 1;
 
     /**
      * vCalendar 1.0.
      */
-    const VCALENDAR10 = 2;
+    public const VCALENDAR10 = 2;
 
     /**
      * iCalendar 2.0.
      */
-    const ICALENDAR20 = 3;
+    public const ICALENDAR20 = 3;
 
     /**
      * vCard 2.1.
      */
-    const VCARD21 = 4;
+    public const VCARD21 = 4;
 
     /**
      * vCard 3.0.
      */
-    const VCARD30 = 5;
+    public const VCARD30 = 5;
 
     /**
      * vCard 4.0.
      */
-    const VCARD40 = 6;
+    public const VCARD40 = 6;
 
     /**
      * The default name for this component.
@@ -97,12 +97,12 @@ abstract class Document extends Component
         $args = func_get_args();
         $name = static::$defaultName;
         if (0 === count($args) || is_array($args[0])) {
-            $children = isset($args[0]) ? $args[0] : [];
-            $defaults = isset($args[1]) ? $args[1] : true;
+            $children = $args[0] ?? [];
+            $defaults = $args[1] ?? true;
         } else {
             $name = $args[0];
-            $children = isset($args[1]) ? $args[1] : [];
-            $defaults = isset($args[2]) ? $args[2] : true;
+            $children = $args[1] ?? [];
+            $defaults = $args[2] ?? true;
         }
         parent::__construct($this, $name, $children, $defaults);
     }
@@ -124,17 +124,14 @@ abstract class Document extends Component
      * otherwise, we'll assume it's a property and call createProperty instead.
      *
      * @param string $name
-     * @param string $arg1,... Unlimited number of args
-     *
-     * @return mixed
      */
     public function create($name)
     {
         if (isset(static::$componentMap[strtoupper($name)])) {
             return call_user_func_array([$this, 'createComponent'], func_get_args());
-        } else {
-            return call_user_func_array([$this, 'createProperty'], func_get_args());
         }
+
+        return call_user_func_array([$this, 'createProperty'], func_get_args());
     }
 
     /**
@@ -152,7 +149,6 @@ abstract class Document extends Component
      * ensure that this does not happen, set $defaults to false.
      *
      * @param string $name
-     * @param array  $children
      * @param bool   $defaults
      *
      * @return Component
@@ -165,9 +161,7 @@ abstract class Document extends Component
         if (isset(static::$componentMap[$name])) {
             $class = static::$componentMap[$name];
         }
-        if (is_null($children)) {
-            $children = [];
-        }
+        $children ??= [];
 
         return new $class($this, $name, $children, $defaults);
     }
@@ -183,9 +177,7 @@ abstract class Document extends Component
      * Parameter objects.
      *
      * @param string $name
-     * @param mixed  $value
-     * @param array  $parameters
-     * @param string $valueType  Force a specific valuetype, such as URI or TEXT
+     * @param string $valueType Force a specific valuetype, such as URI or TEXT
      */
     public function createProperty($name, $value = null, ?array $parameters = null, $valueType = null, ?int $lineIndex = null, ?string $lineString = null): Property
     {
@@ -220,13 +212,9 @@ abstract class Document extends Component
         // we do not attempt to interpret or parse the datass value as specified in
         // https://datatracker.ietf.org/doc/html/rfc5545#section-3.2.20
         // So when we so far did not get a class-name, we use the default for the property
-        if (is_null($class)) {
-            $class = $this->getClassNameForPropertyName($name);
-        }
+        $class ??= $this->getClassNameForPropertyName($name);
 
-        if (is_null($parameters)) {
-            $parameters = [];
-        }
+        $parameters ??= [];
 
         return new $class($this, $name, $value, $parameters, $group, $lineIndex, $lineString);
     }
@@ -260,10 +248,6 @@ abstract class Document extends Component
      */
     public function getClassNameForPropertyName($propertyName)
     {
-        if (isset(static::$propertyMap[$propertyName])) {
-            return static::$propertyMap[$propertyName];
-        } else {
-            return Property\Unknown::class;
-        }
+        return static::$propertyMap[$propertyName] ?? Property\Unknown::class;
     }
 }

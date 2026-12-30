@@ -209,7 +209,7 @@ class VCardConverter
                     }
                     $newProperty->name = 'ANNIVERSARY';
                     break;
-                // Apple's per-property label system.
+                    // Apple's per-property label system.
                 case 'X-ABLABEL':
                     if ('_$!<Anniversary>!$_' === $newProperty->getValue()) {
                         // We can safely remove these, as they are converted to
@@ -246,7 +246,6 @@ class VCardConverter
      *
      * vCard 4.0 no longer supports BINARY properties.
      *
-     * @param Property\Uri $property the input property
      * @param $parameters list of parameters that will eventually be added to
      *                    the new property
      *
@@ -298,8 +297,6 @@ class VCardConverter
      * In vCard 4.0 attachments are encoded as data: uri. Even though these may
      * be valid in vCard 3.0 as well, we should convert those to BINARY if
      * possible, to improve compatibility.
-     *
-     * @param Property\Uri $property the input property
      *
      * @return Property\Binary|null
      */
@@ -368,7 +365,7 @@ class VCardConverter
                         }
                     }
                     break;
-                // These no longer exist in vCard 4
+                    // These no longer exist in vCard 4
                 case 'ENCODING':
                 case 'CHARSET':
                     break;
@@ -401,11 +398,11 @@ class VCardConverter
                     }
                     break;
 
-                /*
-                 * Converting PREF=1 to TYPE=PREF.
-                 *
-                 * Any other PREF numbers we'll drop.
-                 */
+                    /*
+                     * Converting PREF=1 to TYPE=PREF.
+                     *
+                     * Any other PREF numbers we'll drop.
+                     */
                 case 'PREF':
                     if ('1' == $param->getValue()) {
                         $newProperty->add('TYPE', 'PREF');

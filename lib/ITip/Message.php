@@ -127,10 +127,9 @@ class Message
     {
         if (!$this->scheduleStatus) {
             return false;
-        } else {
-            list($scheduleStatus) = explode(';', $this->scheduleStatus);
-
-            return $scheduleStatus;
         }
+        [$scheduleStatus] = explode(';', $this->scheduleStatus);
+
+        return $scheduleStatus;
     }
 }

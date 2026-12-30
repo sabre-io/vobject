@@ -46,7 +46,7 @@ class Json extends Parser
      * @param resource|string|array|null $input
      * @param int                        $options
      *
-     * @return \Sabre\VObject\Document
+     * @return Document
      */
     public function parse($input = null, $options = 0)
     {
@@ -128,11 +128,7 @@ class Json extends Parser
      */
     public function parseProperty(array $jProp)
     {
-        list(
-            $propertyName,
-            $parameters,
-            $valueType
-        ) = $jProp;
+        [$propertyName, $parameters, $valueType] = $jProp;
 
         $propertyName = strtoupper($propertyName);
 
