@@ -8,6 +8,22 @@ use Sabre\VObject;
 
 class VCardTest extends TestCase
 {
+    public function testSoundDefaultsToBinaryInVCard30(): void
+    {
+        $vcard = VObject\Reader::read("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nSOUND;ENCODING=b:Zm9v\r\nEND:VCARD\r\n");
+
+        self::assertSame('BINARY', $vcard->SOUND->getValueType());
+        self::assertSame('foo', $vcard->SOUND->getValue());
+    }
+
+    public function testSoundDefaultsToUriInVCard40(): void
+    {
+        $vcard = VObject\Reader::read("BEGIN:VCARD\r\nVERSION:4.0\r\nFN:John Doe\r\nSOUND:https://example.org/sound.mp3\r\nEND:VCARD\r\n");
+
+        self::assertSame('URI', $vcard->SOUND->getValueType());
+        self::assertSame('https://example.org/sound.mp3', $vcard->SOUND->getValue());
+    }
+
     #[DataProvider('validateData')]
     public function testValidate(string $input, array $expectedWarnings, string $expectedRepairedOutput): void
     {
