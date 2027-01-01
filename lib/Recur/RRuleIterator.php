@@ -368,6 +368,8 @@ class RRuleIterator implements \Iterator
             $recurrenceMonths = $this->getMonths();
         }
 
+        $previousHour = (int) $this->currentDate->format('G');
+
         do {
             if ($this->byHour) {
                 if ('23' === $this->currentDate->format('G')) {
@@ -375,6 +377,7 @@ class RRuleIterator implements \Iterator
                     $this->currentDate = $this->currentDate->modify('+'.($this->interval - 1).' days');
                 }
 
+                $previousHour = (int) $this->currentDate->format('G');
                 $this->currentDate = $this->currentDate->modify('+1 hours');
             } else {
                 $this->currentDate = $this->currentDate->modify('+'.$this->interval.' days');
@@ -388,6 +391,12 @@ class RRuleIterator implements \Iterator
 
             // Current hour of the day
             $currentHour = $this->currentDate->format('G');
+            $hourMatches = !$this->byHour || in_array($currentHour, $recurrenceHours, true);
+            if ($this->byHour && !$hourMatches) {
+                $skippedHour = ($previousHour + 1) % 24;
+                $hourMatches = (int) $currentHour === ($skippedHour + 1) % 24
+                    && in_array((string) $skippedHour, $recurrenceHours, true);
+            }
 
             if ($this->currentDate->getTimestamp() > self::dateUpperLimit) {
                 $this->currentDate = null;
@@ -396,7 +405,7 @@ class RRuleIterator implements \Iterator
             }
         } while (
             ($this->byDay && !in_array((int) $currentDay, $recurrenceDays, true))
-            || ($this->byHour && !in_array($currentHour, $recurrenceHours, true))
+            || !$hourMatches
             || ($this->byMonth && !in_array($currentMonth, $recurrenceMonths, true))
         );
     }
@@ -424,9 +433,11 @@ class RRuleIterator implements \Iterator
 
         // First day of the week:
         $firstDay = $this->dayMap[$this->weekStart];
+        $previousHour = (int) $this->currentDate->format('G');
 
         do {
             if ($this->byHour) {
+                $previousHour = (int) $this->currentDate->format('G');
                 $this->currentDate = $this->currentDate->modify('+1 hours');
             } else {
                 $this->advanceTheDate('+1 days');
@@ -437,6 +448,12 @@ class RRuleIterator implements \Iterator
 
             // Current hour of the day
             $currentHour = (int) $this->currentDate->format('G');
+            $hourMatches = !$this->byHour || in_array((string) $currentHour, $recurrenceHours, true);
+            if ($this->byHour && !$hourMatches) {
+                $skippedHour = ($previousHour + 1) % 24;
+                $hourMatches = $currentHour === ($skippedHour + 1) % 24
+                    && in_array((string) $skippedHour, $recurrenceHours, true);
+            }
 
             // We need to roll over to the next week
             if ($currentDay === $firstDay && (!$this->byHour || 0 === $currentHour)) {
@@ -450,7 +467,7 @@ class RRuleIterator implements \Iterator
             }
 
             // We have a match
-        } while (($this->byDay && !in_array($currentDay, $recurrenceDays, true)) || ($this->byHour && !in_array((string) $currentHour, $recurrenceHours, true)));
+        } while (($this->byDay && !in_array($currentDay, $recurrenceDays, true)) || !$hourMatches);
     }
 
     /**

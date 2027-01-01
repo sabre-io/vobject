@@ -281,6 +281,21 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    public function testDailyByHourOnDstGap(): void
+    {
+        $this->parse(
+            'FREQ=DAILY;BYHOUR=2;COUNT=3',
+            '2023-03-25 02:00:00',
+            [
+                '2023-03-25 02:00:00',
+                '2023-03-26 03:00:00',
+                '2023-03-27 02:00:00',
+            ],
+            null,
+            'Europe/Zurich',
+        );
+    }
+
     /**
      * @param string[] $expected
      */
@@ -473,11 +488,7 @@ class RRuleIteratorTest extends TestCase
                 '2023-03-12 14:00:00',
                 '2023-03-25 02:00:00',
                 '2023-03-25 14:00:00',
-                // 02:00:00 does not exist on 2023-03-26 because of summer-time start.
-                // The current implementation logic does not schedule a recurrence on
-                // the morning of 2023-03-26. But maybe it should schedule one at 03:00:00.
-                // The RFC is silent about the required behavior in this case.
-                // '2023-03-26 03:00:00',
+                '2023-03-26 03:00:00',
                 '2023-03-26 14:00:00',
                 '2023-04-08 02:00:00',
                 '2023-04-08 14:00:00',
