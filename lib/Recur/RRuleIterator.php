@@ -103,30 +103,71 @@ class RRuleIterator implements \Iterator
     #[\ReturnTypeWillChange]
     public function next(): void
     {
-        // Otherwise, we find the next event in the normal RRULE
-        // sequence.
-        switch ($this->frequency) {
-            case 'hourly':
-                $this->nextHourly();
-                break;
+        do {
+            // Otherwise, we find the next event in the normal RRULE
+            // sequence.
+            switch ($this->frequency) {
+                case 'hourly':
+                    $this->nextHourly();
+                    break;
 
-            case 'daily':
-                $this->nextDaily();
-                break;
+                case 'daily':
+                    $this->nextDaily();
+                    break;
 
-            case 'weekly':
-                $this->nextWeekly();
-                break;
+                case 'weekly':
+                    $this->nextWeekly();
+                    break;
 
-            case 'monthly':
-                $this->nextMonthly();
-                break;
+                case 'monthly':
+                    $this->nextMonthly();
+                    break;
 
-            case 'yearly':
-                $this->nextYearly();
-                break;
-        }
+                case 'yearly':
+                    $this->nextYearly();
+                    break;
+            }
+        } while ($this->outsideByMonth());
         ++$this->counter;
+    }
+
+    /**
+     * Returns true if BYMONTH rules out the current date, so that next()
+     * must go on to the date after it.
+     *
+     * For FREQ=YEARLY, BYMONTH chooses the months the rule expands to, and
+     * nextYearly() handles it. For every other frequency, RFC 5545 makes
+     * BYMONTH a limit: dates in other months are not occurrences.
+     */
+    private function outsideByMonth(): bool
+    {
+        if (!$this->byMonth || 'yearly' === $this->frequency || null === $this->currentDate) {
+            return false;
+        }
+
+        // Stop where the other loops stop, and at UNTIL, so a month that is
+        // never reached cannot keep this going.
+        if ($this->pastUpperLimit()) {
+            $this->currentDate = null;
+
+            return false;
+        }
+        if ($this->until && $this->currentDate > $this->until) {
+            return false;
+        }
+
+        return !in_array((int) $this->currentDate->format('n'), array_map(intval(...), $this->byMonth), true);
+    }
+
+    /**
+     * Returns true once the current date is past dateUpperLimit.
+     *
+     * This compares dates rather than timestamps: getTimestamp() throws for
+     * dates after 2038 on 32-bit PHP.
+     */
+    private function pastUpperLimit(): bool
+    {
+        return $this->currentDate > new \DateTimeImmutable('@'.self::dateUpperLimit);
     }
 
     /* End of Iterator implementation }}} */
@@ -389,7 +430,7 @@ class RRuleIterator implements \Iterator
             // Current hour of the day
             $currentHour = $this->currentDate->format('G');
 
-            if ($this->currentDate->getTimestamp() > self::dateUpperLimit) {
+            if ($this->pastUpperLimit()) {
                 $this->currentDate = null;
 
                 return;
@@ -511,13 +552,13 @@ class RRuleIterator implements \Iterator
             // For some reason the "until" parameter was not being used here,
             // that's why the workaround of the 10000-year bug was needed at all
             // let's stop it before the "until" parameter date
-            if ($this->until && $this->currentDate->getTimestamp() >= $this->until->getTimestamp()) {
+            if ($this->until && $this->currentDate >= $this->until) {
                 return;
             }
 
             // To prevent running this forever (better: until we hit the max date of DateTimeImmutable) we simply
             // stop at 9999-12-31. Looks like the year 10000 problem is not solved in php ....
-            if ($this->currentDate->getTimestamp() > self::dateUpperLimit) {
+            if ($this->pastUpperLimit()) {
                 $this->currentDate = null;
 
                 return;
@@ -702,7 +743,7 @@ class RRuleIterator implements \Iterator
 
                 // To prevent running this forever (better: until we hit the max date of DateTimeImmutable) we simply
                 // stop at 9999-12-31. Looks like the year 10000 problem is not solved in php ....
-                if ($this->currentDate->getTimestamp() > self::dateUpperLimit) {
+                if ($this->pastUpperLimit()) {
                     $this->currentDate = null;
 
                     return;
