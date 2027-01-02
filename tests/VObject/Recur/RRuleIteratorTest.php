@@ -1620,6 +1620,24 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    public function testMissingFreq(): void
+    {
+        $this->expectException(InvalidDataException::class);
+        new RRuleIterator('COUNT=3', new \DateTime('2011-10-07 12:00:00', new \DateTimeZone('UTC')));
+    }
+
+    public function testFreqWithMultipleValues(): void
+    {
+        $this->expectException(InvalidDataException::class);
+        new RRuleIterator('FREQ=DAILY,WEEKLY', new \DateTime('2011-10-07 12:00:00', new \DateTimeZone('UTC')));
+    }
+
+    public function testUntilWithMultipleValues(): void
+    {
+        $this->expectException(InvalidDataException::class);
+        new RRuleIterator('FREQ=WEEKLY;UNTIL=20111010,20111011', new \DateTime('2011-10-07 12:00:00', new \DateTimeZone('UTC')));
+    }
+
     public function parse($rule, string $start, array $expected, ?string $fastForward = null, string $tz = 'UTC', bool $runTillTheEnd = false): void
     {
         $dt = new \DateTime($start, new \DateTimeZone($tz));

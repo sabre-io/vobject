@@ -199,7 +199,7 @@ class DateTimeParser
      */
     public static function parse(string $date, $referenceTz = null)
     {
-        if ('P' === $date[0] || ('-' === $date[0] && 'P' === $date[1])) {
+        if (str_starts_with($date, 'P') || str_starts_with($date, '-P')) {
             return self::parseDuration($date);
         } elseif (8 === strlen($date)) {
             return self::parseDate($date, $referenceTz);
