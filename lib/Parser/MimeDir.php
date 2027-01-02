@@ -384,6 +384,12 @@ class MimeDir extends Parser
                     $value = $match['paramValue'];
                 }
 
+                // RFC 6350 section 6.3.1 also allows \n in vCard 4 address labels.
+                if ('LABEL' === $lastParam
+                    && ('ADR' === $property['name'] || str_ends_with((string) $property['name'], '.ADR'))
+                    && Document::VCARD40 === $this->root->getDocumentType()) {
+                    $value = strtr($value, ['\\\\' => '\\\\', '\n' => "\n", '\N' => "\n"]);
+                }
                 $value = $this->unescapeParam($value);
 
                 if (\is_null($lastParam)) {
@@ -616,7 +622,8 @@ class MimeDir extends Parser
      *     newlines.
      *
      * vCard 4.0 (rfc6350)
-     *   * Behavior seems to be identical to vCard 3.0
+     *   * The LABEL parameter of ADR also accepts backslash-escaped
+     *     newlines, handled in readProperty().
      *
      * iCalendar 2.0 (rfc5545)
      *   * Behavior seems to be identical to vCard 3.0
