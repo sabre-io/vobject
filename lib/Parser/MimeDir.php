@@ -270,7 +270,8 @@ class MimeDir extends Parser
      *
      * This method strips any newlines and also takes care of unfolding.
      *
-     * @throws EofException|ParseException
+     * @throws EofException
+     * @throws ParseException
      */
     protected function readLine(): ?string
     {
@@ -323,7 +324,8 @@ class MimeDir extends Parser
      *
      * @return Property|false
      *
-     * @throws ParseException|InvalidDataException
+     * @throws ParseException
+     * @throws InvalidDataException
      */
     protected function readProperty(string $line)
     {

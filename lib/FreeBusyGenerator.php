@@ -332,7 +332,8 @@ class FreeBusyGenerator
      *
      * @param VCalendar[] $objects
      *
-     * @throws InvalidDataException|Recur\MaxInstancesExceededException
+     * @throws InvalidDataException
+     * @throws Recur\MaxInstancesExceededException
      */
     protected function calculateBusy(FreeBusyData $fbData, array $objects): void
     {

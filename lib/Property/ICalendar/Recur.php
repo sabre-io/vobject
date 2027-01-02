@@ -228,7 +228,7 @@ class Recur extends Property
      */
     public function validate(int $options = 0): array
     {
-        $repair = ($options & self::REPAIR);
+        $repair = $options & self::REPAIR;
 
         $warnings = parent::validate($options);
         $values = $this->getParts();
