@@ -420,6 +420,11 @@ class RRuleIterator implements \Iterator
         $recurrenceDays = [];
         if ($this->byDay) {
             $recurrenceDays = $this->getDays();
+        } else {
+            // When BYDAY is omitted, RFC 5545 (section 3.3.10) derives the
+            // day of the week from DTSTART. Without this, a weekly rule that
+            // only specifies BYHOUR would incorrectly recur on every weekday.
+            $recurrenceDays = [(int) $this->startDate->format('w')];
         }
 
         // First day of the week:
@@ -450,7 +455,7 @@ class RRuleIterator implements \Iterator
             }
 
             // We have a match
-        } while (($this->byDay && !in_array($currentDay, $recurrenceDays, true)) || ($this->byHour && !in_array((string) $currentHour, $recurrenceHours, true)));
+        } while (!in_array($currentDay, $recurrenceDays, true) || ($this->byHour && !in_array((string) $currentHour, $recurrenceHours, true)));
     }
 
     /**

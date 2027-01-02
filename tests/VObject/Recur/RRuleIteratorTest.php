@@ -421,6 +421,45 @@ class RRuleIteratorTest extends TestCase
         );
     }
 
+    /**
+     * A weekly rule with BYHOUR but without BYDAY must take the day of the
+     * week from DTSTART (RFC 5545 section 3.3.10), rather than recurring on
+     * every weekday.
+     */
+    public function testWeeklyByHourWithoutByDay(): void
+    {
+        // DTSTART is a Sunday.
+        $this->parse(
+            'FREQ=WEEKLY;BYHOUR=9;COUNT=4',
+            '2026-11-01 09:00:00',
+            [
+                '2026-11-01 09:00:00',
+                '2026-11-08 09:00:00',
+                '2026-11-15 09:00:00',
+                '2026-11-22 09:00:00',
+            ]
+        );
+    }
+
+    /**
+     * BYHOUR with multiple values and without BYDAY expands only on the
+     * weekday of DTSTART.
+     */
+    public function testWeeklyByMultipleHoursWithoutByDay(): void
+    {
+        // DTSTART is a Sunday.
+        $this->parse(
+            'FREQ=WEEKLY;BYHOUR=9,17;COUNT=4',
+            '2026-11-01 09:00:00',
+            [
+                '2026-11-01 09:00:00',
+                '2026-11-01 17:00:00',
+                '2026-11-08 09:00:00',
+                '2026-11-08 17:00:00',
+            ]
+        );
+    }
+
     public function testWeeklyByDaySpecificHour(): void
     {
         $this->parse(
