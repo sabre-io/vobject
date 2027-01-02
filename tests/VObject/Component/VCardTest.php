@@ -59,11 +59,18 @@ class VCardTest extends TestCase
             "BEGIN:VCARD\r\nVERSION:2.1\r\nFN:John Doe\r\nUID:foo\r\nEND:VCARD\r\n",
         ];
 
+        // Multiple FN
+        $tests[] = [
+            "BEGIN:VCARD\r\nVERSION:4.0\r\nFN:John Doe\r\nFN:Johnny Doe\r\nUID:foo\r\nEND:VCARD\r\n",
+            [],
+            "BEGIN:VCARD\r\nVERSION:4.0\r\nFN:John Doe\r\nFN:Johnny Doe\r\nUID:foo\r\nEND:VCARD\r\n",
+        ];
+
         // No FN
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nEND:VCARD\r\n",
         ];
@@ -71,7 +78,7 @@ class VCardTest extends TestCase
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nN:Doe;John;;;;;\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nN:Doe;John;;;;;\r\nFN:John Doe\r\nEND:VCARD\r\n",
         ];
@@ -79,7 +86,7 @@ class VCardTest extends TestCase
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nN:Doe;;;;;;\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nN:Doe;;;;;;\r\nFN:Doe\r\nEND:VCARD\r\n",
         ];
@@ -87,7 +94,7 @@ class VCardTest extends TestCase
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nORG:Acme Co.\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nORG:Acme Co.\r\nFN:Acme Co.\r\nEND:VCARD\r\n",
         ];
@@ -95,7 +102,7 @@ class VCardTest extends TestCase
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nNICKNAME:JohnDoe\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nNICKNAME:JohnDoe\r\nFN:JohnDoe\r\nEND:VCARD\r\n",
         ];
@@ -103,7 +110,7 @@ class VCardTest extends TestCase
         $tests[] = [
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nEMAIL:1@example.org\r\nEND:VCARD\r\n",
             [
-                'The FN property must appear in the VCARD component exactly 1 time',
+                'The FN property must appear in the VCARD component at least 1 time',
             ],
             "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:foo\r\nEMAIL:1@example.org\r\nFN:1@example.org\r\nEND:VCARD\r\n",
         ];
