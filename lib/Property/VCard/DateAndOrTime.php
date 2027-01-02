@@ -232,10 +232,10 @@ class DateAndOrTime extends Property
         $value = '';
 
         // $d = defined
-        $d = (fn ($part): bool => !is_null($parts[$part]));
+        $d = fn ($part): bool => !is_null($parts[$part]);
 
         // $r = read
-        $r = (fn ($part) => $parts[$part]);
+        $r = fn ($part) => $parts[$part];
 
         // From the Relax NG Schema.
         //

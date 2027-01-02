@@ -61,7 +61,8 @@ class Reader
      * @param string|resource|array $data
      *
      * @throws EofException
-     * @throws ParseException|InvalidDataException
+     * @throws ParseException
+     * @throws InvalidDataException
      */
     public static function readJson($data, int $options = 0): ?Document
     {

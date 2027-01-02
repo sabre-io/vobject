@@ -221,7 +221,8 @@ class EventIterator implements \Iterator
      * This method returns the end date for the current iteration of the
      * event.
      *
-     * @throws MaxInstancesExceededException|InvalidDataException
+     * @throws MaxInstancesExceededException
+     * @throws InvalidDataException
      */
     public function getDtEnd(): ?\DateTimeImmutable
     {
@@ -392,7 +393,8 @@ class EventIterator implements \Iterator
     /**
      * Quickly jump to a date in the future.
      *
-     * @throws MaxInstancesExceededException|InvalidDataException
+     * @throws MaxInstancesExceededException
+     * @throws InvalidDataException
      */
     public function fastForward(\DateTimeInterface $dateTime): void
     {
